@@ -179,7 +179,7 @@ const stops=[
 {p:[0,8.8,11],t:[0,2.6,-.4],title:'One connected experience.',copy:'Lucia Electrical brings lighting, power, automation and intelligent infrastructure together.'}
 ];
 const path=new THREE.CatmullRomCurve3(stops.map(s=>new THREE.Vector3(...s.p)),false,'centripetal');const targetPath=new THREE.CatmullRomCurve3(stops.map(s=>new THREE.Vector3(...s.t)),false,'centripetal');const target=new THREE.Vector3();let progress=0,goal=0,last=-1;const title=document.getElementById('scene-title'),copy=document.getElementById('scene-copy'),bar=document.getElementById('progress');const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function read(){const max=document.documentElement.scrollHeight-innerHeight;goal=max>0?Math.min(1,Math.max(0,scrollY/max)):0}
+const scrollTrack=document.getElementById('scroll-track');function read(){const max=scrollTrack.offsetHeight-innerHeight;goal=max>0?Math.min(1,Math.max(0,scrollY/max)):0}
 addEventListener('scroll',read,{passive:true});function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<650?70:55;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);read()}addEventListener('resize',resize);resize();
 let frame=0;function animate(){requestAnimationFrame(animate);progress+=(goal-progress)*(reduced?1:.075);path.getPointAt(progress,camera.position);targetPath.getPointAt(progress,target);camera.lookAt(target);const idx=Math.min(stops.length-1,Math.round(progress*(stops.length-1)));if(idx!==last){last=idx;title.textContent=stops[idx].title;copy.textContent=stops[idx].copy}bar.style.width=(progress*100)+'%';frame+=.006;dustGeo.attributes.position.needsUpdate=false;renderer.render(scene,camera)}animate();
 })();
