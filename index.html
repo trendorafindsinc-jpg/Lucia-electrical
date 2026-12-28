@@ -49,7 +49,7 @@ if(!window.THREE||!THREE.GLTFLoader){status.textContent='3D viewer could not sta
 const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
 const deviceMemory=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
 const networkType=()=>connection?.effectiveType||'unknown';
-const lowNetwork=()=>!!(connection?.saveData||/^(slow-2g|2g)$/.test(networkType()));
+const lowNetwork=()=>!!(connection?.saveData||/^(slow-2g|2g|3g)$/.test(networkType()));
 const constrainedDevice=deviceMemory<=2||cores<=4;
 let renderScale=(lowNetwork()||constrainedDevice)?0.8:Math.min(devicePixelRatio||1,1.5);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x091522);scene.fog=new THREE.Fog(0x091522,75,240);
