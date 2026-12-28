@@ -41,7 +41,7 @@ document.getElementById('fallback-retry').addEventListener('click',()=>location.
 if(!THREE){showFallback('The 3D graphics library did not load. Check the browser connection and try again.');return;}
 const isMobile=matchMedia('(max-width: 700px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const lowMemory=(navigator.deviceMemory||4)<=2;
-const renderProfile={pixelRatio:Math.min(devicePixelRatio||1,isMobile?(lowMemory?.85:1.15):(lowMemory?1:1.5)),antialias:!isMobile&&!lowMemory};
+const renderProfile={pixelRatio:Math.min(devicePixelRatio||1,isMobile?(lowMemory?0.85:1.15):(lowMemory?1:1.5)),antialias:!isMobile&&!lowMemory};
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x101827);scene.fog=new THREE.Fog(0x101827,17,36);
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
 let renderer;
@@ -55,6 +55,7 @@ try{
  renderer.debug.checkShaderErrors=true;
  renderer.debug.onShaderError=(gl,program,vertexShader,fragmentShader)=>{
    console.error('Lucia Electrical shader compilation error',gl.getProgramInfoLog(program),gl.getShaderInfoLog(vertexShader),gl.getShaderInfoLog(fragmentShader));
+   renderFailed=true;stopRendering();
    showFallback('The graphics renderer could not compile a required visual effect. Reload the experience or try another browser.');
  };
  document.body.appendChild(renderer.domElement);
