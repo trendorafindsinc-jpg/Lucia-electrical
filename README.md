@@ -36,3 +36,17 @@ WhatsApp: 0808-390-4910
 - The imported GLB assets form the visible architecture and streetscape.
 - No live building-management or electrical hardware control is connected.
 - Run locally with `npx serve .` and deploy as a static site.
+
+
+## Interior walkthrough and intelligent lighting hub
+
+The architectural route now includes imported furnished room assets inside the building: living room, kitchen, bedroom and server room, plus imported wall-switch fixtures. The lighting orb opens a compact row of four zone controls (Living, Kitchen, Bedroom and Exterior). Each control toggles its matching Three.js lighting group; all zones start ON. Selecting a switch folds the controls back into the orb, and moving the pointer away from the hub closes it on desktop. On touch devices, tap the orb to open and tap a zone to toggle and close.
+
+Interior and switch asset sources (CC0 1.0):
+- [Furnished Living Room](https://mint.gg/free-3d-models/furnished-living-room) — `furnished-living-room.glb`
+- [Bedroom Interior](https://mint.gg/free-3d-models/bedroom-interior) — `bedroom-interior.glb`
+- [Modern Kitchen Interior](https://mint.gg/free-3d-models/modern-kitchen-interior) — `modern-kitchen-interior.glb`
+- [Server Room Interior](https://mint.gg/free-3d-models/server-room-interior) — `server-room-interior.glb`
+- [Light Switch](https://mint.gg/free-3d-models/light-switch) — `light-switch.glb`
+
+**Asset hosting status:** the GLB files are referenced from their public download endpoints and loaded at runtime. They have not yet been copied into this repository, so the site still depends on those third-party endpoints and their cross-origin availability.
