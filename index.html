@@ -2,167 +2,309 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<meta name="description" content="An interactive architectural walkthrough exploring intelligent lighting and electrical systems by Lucia Electrical.">
-<title>Lucia Electrical — The Living Light Experience</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>House lighting walkthrough, sketch layout</title>
+<meta name="claude:search" content="A scroll-controlled 3D sketch of a double-height house interior. Scrolling moves the camera past the stair garden, TV wall and shelf wall while the lighting stays lit. A layout draft for an electrical portfolio.">
 <style>
-:root{color-scheme:dark;--ink:#edf2f8;--muted:#aab7c9;--gold:#e8bd7b;--bg:#101827}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-body{overflow-x:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
-#scroll-track{height:760vh;position:relative;z-index:1;pointer-events:none}
-.hud{position:fixed;z-index:2;inset:0;pointer-events:none;padding:calc(22px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700}.brand span{color:var(--gold)}.pill{border:1px solid #ffffff2a;background:#10182788;backdrop-filter:blur(16px);border-radius:99px;padding:9px 13px;color:#dce5f1;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
-.bottom{max-width:680px;text-shadow:0 2px 18px #080d18}.eyebrow{color:var(--gold);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;margin-bottom:10px}.bottom h1{font-size:clamp(1.8rem,5vw,3.8rem);line-height:1.02;letter-spacing:-.045em;margin:0 0 12px;font-weight:560}.bottom p{color:#d1d9e5;line-height:1.55;max-width:520px;margin:0;font-size:clamp(.88rem,2vw,1rem)}
-.progress{height:2px;background:#ffffff28;margin-top:20px;max-width:520px}.progress i{height:100%;display:block;width:0;background:var(--gold);box-shadow:0 0 14px #e8bd7b}
-.hint{position:fixed;z-index:3;right:22px;bottom:calc(30px + env(safe-area-inset-bottom));font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#d9e1edaa;writing-mode:vertical-rl;pointer-events:none}
-#fallback{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:5;background:#101827}#fallback>div{max-width:440px}#fallback h2{font-size:1.5rem}#fallback p{color:var(--muted);line-height:1.6}#fallback button{margin-top:14px;border:1px solid #e8bd7b88;background:#e8bd7b;color:#101827;border-radius:999px;padding:12px 20px;font-weight:700}
-@media(max-width:600px){.hud{padding-left:17px;padding-right:17px}.pill{font-size:.6rem}.hint{right:10px}.bottom{padding-right:18px}}
-@media(prefers-reduced-motion:reduce){.hint{display:none}}
+:root{box-sizing:border-box;color-scheme:dark;--bg:#1a233a;--ink:#e8edf8;--lamp:#ffd79a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+canvas{position:fixed;inset:0;display:block}
+#track{height:700vh}
+#cap{position:fixed;left:20px;right:20px;bottom:0;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px));pointer-events:none;text-shadow:0 1px 8px var(--bg)}
+h1{font-size:1.35rem;margin:0 0 4px;font-weight:600}
+p{margin:0;opacity:.8;font-size:.9rem}
+#bar{height:2px;background:var(--lamp);width:0;margin-top:12px}
 </style>
 </head>
 <body>
-<div id="scroll-track"></div>
-<div class="hud">
-  <div class="top"><div class="brand">LUCIA <span>/</span> ELECTRICAL</div><div class="pill">Intelligent infrastructure</div></div>
-  <div class="bottom"><div class="eyebrow">The living light experience</div><h1 id="scene-title">A home that responds.</h1><p id="scene-copy">Explore a connected living space where architecture, lighting and intelligent control work as one. Scroll to begin the walkthrough.</p><div class="progress"><i id="progress"></i></div></div>
-</div>
-<div class="hint">Scroll to explore ↓</div>
-<div id="fallback" role="alert" aria-live="polite"><div><h2>3D experience unavailable</h2><p id="fallback-message">This device could not start the 3D walkthrough.</p><button id="fallback-retry" type="button">Try again</button></div></div>
+<div id="track"></div>
+<div id="cap" aria-live="polite"><h1 id="t"></h1><p id="d"></p><div id="bar"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(()=> {
-'use strict';
-const THREE=window.THREE;
-const fallback=document.getElementById('fallback');
-const fallbackMessage=document.getElementById('fallback-message');
-function showFallback(message){fallbackMessage.textContent=message;fallback.style.display='grid';}
-document.getElementById('fallback-retry').addEventListener('click',()=>location.reload());
-if(!THREE){showFallback('The 3D graphics library did not load. Check the browser connection and try again.');return;}
-const isMobile=matchMedia('(max-width: 700px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-const lowMemory=(navigator.deviceMemory||4)<=2;
-const renderProfile={pixelRatio:Math.min(devicePixelRatio||1,isMobile?(lowMemory?0.85:1.15):(lowMemory?1:1.5)),antialias:!isMobile&&!lowMemory};
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x101827);scene.fog=new THREE.Fog(0x101827,17,36);
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
-let renderer;
-try{
- renderer=new THREE.WebGLRenderer({antialias:renderProfile.antialias,alpha:false,powerPreference:isMobile?'low-power':'high-performance',failIfMajorPerformanceCaveat:false});
- renderer.setPixelRatio(renderProfile.pixelRatio);
- renderer.setSize(innerWidth,innerHeight);
- renderer.outputEncoding=THREE.sRGBEncoding;
- // The room uses emissive architectural accents; real-time shadow maps are intentionally disabled.
- renderer.shadowMap.enabled=false;
- renderer.debug.checkShaderErrors=true;
- renderer.debug.onShaderError=(gl,program,vertexShader,fragmentShader)=>{
-   console.error('Lucia Electrical shader compilation error',gl.getProgramInfoLog(program),gl.getShaderInfoLog(vertexShader),gl.getShaderInfoLog(fragmentShader));
-   renderFailed=true;stopRendering();
-   showFallback('The graphics renderer could not compile a required visual effect. Reload the experience or try another browser.');
- };
- document.body.appendChild(renderer.domElement);
-}catch(error){
- console.error('Lucia Electrical WebGL initialization failed:',error);
- showFallback('This browser could not initialize WebGL. Enable hardware acceleration or try a browser that supports WebGL.');
- return;
-}
-renderer.domElement.addEventListener('webglcontextlost',event=>{
- event.preventDefault();
- stopRendering();
- showFallback('The graphics context was interrupted. Reload the page to restart the walkthrough.');
-},{passive:false});
+const T=THREE, scene=new T.Scene(), cam=new T.PerspectiveCamera(60,1,.1,100);
+const R=new T.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.setClearColor(0x1a233a);
+document.body.appendChild(R.domElement);
 
-const mat=(color,roughness=.65,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
-const wall=mat(0x263249,.88),floor=mat(0x5a6070,.34),stone=mat(0xc5c0b8,.32),dark=mat(0x171d29,.28,.45),bronze=mat(0x947657,.34,.7),fabric=mat(0x555f78,.96),fabric2=mat(0x7c8495,.94),leaf=mat(0x3c7252,.9),glass=mat(0xa9c7e8,.12,.2,{transparent:true,opacity:.22,depthWrite:false}),white=mat(0xe9e7df,.4);
-function mesh(g,m,x,y,z,parent=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;parent.add(o);return o}
-function box(w,h,d,m,x,y,z,parent=scene){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent)}
-function glow(points,color=0xffd79a,r=.025){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const core=mesh(new THREE.TubeGeometry(curve,Math.max(12,points.length*8),r,8,false),new THREE.MeshBasicMaterial({color}),0,0,0);const halo=mesh(new THREE.TubeGeometry(curve,Math.max(12,points.length*8),r*3.8,8,false),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false}),0,0,0);return [core,halo]}
-let accentLightAdded=false;
-function point(x,y,z,power=1,color=0xffd39a,range=6){
- // Keep only one true local light for the chandelier; decorative fittings use emissive geometry.
- if(power<.7||accentLightAdded)return null;
- const l=new THREE.PointLight(color,power,range,2);l.position.set(x,y,z);scene.add(l);accentLightAdded=true;return l;
+const fill=c=>new T.MeshBasicMaterial({color:c,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:T.DoubleSide});
+const skin=fill(0x202b46), soft=fill(0x26324f);
+const ink=new T.LineBasicMaterial({color:0xaebbd8,transparent:true,opacity:.85});
+const faint=new T.LineBasicMaterial({color:0x7587ad,transparent:true,opacity:.35});
+
+function line(pts,m=ink){
+  scene.add(new T.Line(new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p))),m));
 }
-scene.add(new THREE.HemisphereLight(0xbac9e8,0x242b39,1.25));const key=new THREE.DirectionalLight(0xffe7c4,1.05);key.position.set(-5,10,7);key.castShadow=false;scene.add(key);
-box(18,.25,19,floor,0,-.18,0);box(18,8,.3,wall,0,4,-8.9);box(.3,8,18,wall,-8.9,4,0);box(.3,8,18,wall,8.9,4,0);
-// warm perimeter and architectural lighting
-glow([[-7.7,7.5,-8.65],[7.7,7.5,-8.65],[8.65,7.5,-7.7],[8.65,7.5,7.6],[-8.65,7.5,7.6],[-8.65,7.5,-7.7],[-7.7,7.5,-8.65]],0xffd39a,.045);
-glow([[-7.8,3.2,-8.68],[7.8,3.2,-8.68]],0xffc77e,.025);
-for(let x=-7;x<=7;x+=2){box(.035,5.8,.035,bronze,x,3.3,-8.68);point(x,6.9,-7.8,.24)}
-// broad glazing across the rear
-for(let x=-6.8;x<=6.8;x+=3.4){box(3.1,5.7,.055,glass,x,3.55,8.55);box(.07,5.9,.08,bronze,x-1.65,3.55,8.48);box(.07,5.9,.08,bronze,x+1.65,3.55,8.48)}
-box(14,.12,.1,bronze,0,.65,8.45);
-// television wall with actual screen surface
-box(.18,5.7,5.1,stone,-8.65,3.55,-.3);for(let z=-2.7;z<=2.1;z+=.18)box(.08,5.4,.045,bronze,-8.48,3.5,z);
-box(.16,2.05,3.8,dark,-8.35,3.15,-.3);
-const screenCanvas=document.createElement('canvas');screenCanvas.width=512;screenCanvas.height=288;const ctx=screenCanvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,512,288);grad.addColorStop(0,'#101c39');grad.addColorStop(.48,'#3676a9');grad.addColorStop(1,'#d8b98c');ctx.fillStyle=grad;ctx.fillRect(0,0,512,288);ctx.fillStyle='#ffffff';ctx.globalAlpha=.8;ctx.font='26px sans-serif';ctx.fillText('LIVING IN LIGHT',24,250);ctx.globalAlpha=1;
-const tv=mesh(new THREE.PlaneGeometry(3.62,1.87),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(screenCanvas)}),-8.245,3.15,-.3);tv.rotation.y=Math.PI/2;
-box(.8,.18,5.2,dark,-8.2,1.7,-.3);glow([[-8.05,1.58,-2.7],[-8.05,1.58,2.1]],0xffa95e,.018);
-// shelf wall
-box(.18,5.2,5.4,stone,8.65,3.1,-.5);box(.45,.22,6.8,dark,8.25,.45,-.5);
-for(let z=-3.1;z<=2.1;z+=2.6){box(.1,4.7,2.25,bronze,8.38,3,z);for(let y=1.25;y<5.4;y+=1.05){box(.65,.055,2.2,dark,8.05,y,z);for(let n=0;n<3;n++){const h=.3+(n%2)*.22;mesh(new THREE.CylinderGeometry(.12,.16,h,16),n===1?white:bronze,7.92,y+.08+h/2,z-.65+n*.55)}}}
-glow([[8.05,1,-3.1],[8.05,1,2.1]],0xffc77e,.018);
-// staircase, floating treads and glass balustrade
-for(let i=0;i<14;i++){const x=-1.3-i*.43,y=.22+i*.28;box(.82,.17,2.5,stone,x,y,-5.45);glow([[x-.35,y-.1,-4.2],[x-.35,y-.1,-6.7]],0xffd69a,.012);point(x,y+.1,-5.4,.08)}
-const railGeo=new THREE.BoxGeometry(5.8,.95,.045);const bal=mesh(railGeo,glass,-4.05,2.55,-4.1);bal.rotation.z=-.48;box(5.9,.07,.07,bronze,-4.05,3.05,-4.1);
-// mezzanine
-box(8,.28,3.4,stone,2.7,3.9,-6.8);glow([[-1.2,3.72,-5.05],[6.5,3.72,-5.05]],0xffd39a,.025);
-for(let x=-1;x<=6;x+=1.1){box(.035,1,.035,bronze,x,4.45,-5.05)}box(7.5,.07,.07,bronze,2.5,4.95,-5.05);
-// garden planter and sculptural indoor tree
-box(3.9,.45,2.2,stone,.6,.2,-5.8);box(3.6,.06,1.9,mat(0x273d31),.6,.46,-5.8);
-for(let i=0;i<95;i++){const a=Math.random()*Math.PI*2,r=.3+Math.random()*1.55;const x=.6+Math.cos(a)*r,z=-5.8+Math.sin(a)*r*.45;const s=.05+Math.random()*.08;mesh(new THREE.IcosahedronGeometry(s,1),leaf,x,.55+Math.random()*.35,z)}
-const trunk=mesh(new THREE.CylinderGeometry(.12,.2,2.4,10),mat(0x624633),1.25,1.65,-5.9);trunk.rotation.z=-.13;
-for(let i=0;i<35;i++){const a=Math.random()*Math.PI*2,r=.25+Math.random()*.9;mesh(new THREE.IcosahedronGeometry(.2+Math.random()*.2,1),leaf,1.25+Math.cos(a)*r,2.5+Math.random()*1.25,-5.9+Math.sin(a)*r*.6)}
-// seating group
-function rounded(w,h,d,m,x,y,z,r=.12){const g=new THREE.BoxGeometry(w,h,d);return box(w,h,d,m,x,y,z)}
-rounded(3.6,.38,1.35,fabric,-.4,.48,3.9);rounded(3.6,.95,.32,fabric,-.4,.98,4.48);rounded(.32,.8,1.35,fabric,-2.2,.8,3.9);rounded(.32,.8,1.35,fabric,1.4,.8,3.9);
-for(let x=-1.5;x<=.8;x+=1.15)rounded(1.05,.2,1.05,fabric2,x,.72,3.75);
-for(let i=0;i<3;i++){const p=rounded(.5,.5,.16,i%2?dark:white,-1.55+i*1.1,1.08,4.23);p.rotation.z=(i-1)*.12}
-rounded(1.2,.3,1.2,dark,-.1,.25,1.65);rounded(1.3,.08,1.3,stone,-.1,.45,1.65);
-for(const [x,z] of [[-3,1.4],[-3,5.3],[3,1.4],[3,5.3]]){rounded(1.1,.42,1.05,fabric2,x,.45,z);rounded(1.05,.75,.24,fabric,x,.92,z+.4)}
-// lighting points and floor markers
-for(let x=-6;x<=6;x+=2){glow([[x,.025,7.4],[x,.025,-2.8]],0xffd39a,.012);point(x,6.8,0,.12)}
-for(let z=-6;z<=6;z+=2){glow([[-7.8,.025,z],[7.8,.025,z]],0x8eb6e8,.006)}
-// ceiling downlights
-for(let x=-6;x<=6;x+=3)for(let z=-5;z<=5;z+=3){const d=mesh(new THREE.CylinderGeometry(.13,.13,.035,24),white,x,7.45,z);point(x,7.2,z,.22,0xffe0b5,4)}
-// small decorative chandelier
-const chandelier=new THREE.Group();scene.add(chandelier);chandelier.position.set(-1,6.2,1.2);
-mesh(new THREE.CylinderGeometry(.045,.045,1.5,12),bronze,0,-.65,0,chandelier);
-for(let i=0;i<8;i++){const a=i*Math.PI/4;const arm=mesh(new THREE.CylinderGeometry(.025,.025,1.05,8),bronze,Math.cos(a)*.48,-1.1,Math.sin(a)*.48,chandelier);arm.rotation.z=Math.cos(a)*.8;arm.rotation.x=Math.sin(a)*.8;mesh(new THREE.SphereGeometry(.11,12,10),new THREE.MeshBasicMaterial({color:0xffe0ae}),Math.cos(a)*.9,-1.42,Math.sin(a)*.9,chandelier)}
-point(-1,4.7,1.2,.8);
-// subtle atmospheric dust
-const dustGeo=new THREE.BufferGeometry(),dust=[];for(let i=0;i<280;i++)dust.push((Math.random()-.5)*13,Math.random()*6,(Math.random()-.5)*13);dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dust,3));scene.add(new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffdca7,size:.018,transparent:true,opacity:.5})));
+// solid shape with a double pencil outline
+function shape(g,x,y,z,m=skin){
+  const o=new T.Mesh(g,m);o.position.set(x,y,z);scene.add(o);
+  const e=new T.EdgesGeometry(g,25);
+  o.add(new T.LineSegments(e,ink));
+  const s=new T.LineSegments(e,faint);s.scale.setScalar(1.012);o.add(s);
+  return o;
+}
+const box=(w,h,d,x,y,z,m)=>shape(new T.BoxGeometry(w,h,d),x,y,z,m);
+
+// glowing strip: bright core plus soft halo
+function light(pts,color=0xfff0d6,r=.025){
+  const v=pts.map(p=>new T.Vector3(...p));
+  for(let i=1;i<v.length;i++){
+    const c=new T.LineCurve3(v[i-1],v[i]);
+    [[r,1],[r*4,.14]].forEach(([rad,a])=>scene.add(new T.Mesh(new T.TubeGeometry(c,1,rad,8),
+      new T.MeshBasicMaterial({color,transparent:true,opacity:a,depthWrite:false,blending:T.AdditiveBlending}))));
+  }
+}
+function lamp(x,y,z,r){
+  [[r,1],[r*2.2,.16]].forEach(([s,a])=>{
+    const m=new T.Mesh(new T.SphereGeometry(s,16,12),new T.MeshBasicMaterial({color:0xffe2b0,transparent:true,opacity:a,depthWrite:false}));
+    m.position.set(x,y,z);scene.add(m);
+  });
+}
+
+// floor grid and floor light lines (x: west to east, z: north to south)
+for(let i=-8;i<=8;i+=2){line([[i,0,-8],[i,0,7]],faint)}
+for(let i=-8;i<=6;i+=2){line([[-8,0,i],[8,0,i]],faint)}
+light([[-2.8,.01,6],[-2.8,.01,-2.5]]);
+light([[4.5,.01,5],[4.5,.01,-3]]);
+
+// TV wall (west)
+box(.3,7,13,-7.6,3.5,.5);
+[-1.2,2.8].forEach(z=>light([[-7.2,.6,z],[-7.2,6.2,z]],0xffc780));
+
+// shelf wall (east)
+box(.3,7,13,7.6,3.5,.5);
+[-2.3,3.3].forEach(z=>{for(let y=.8;y<3;y+=.7)light([[6.9,y,z-.8],[6.9,y,z+.8]],0xffc780,.015)});
+
+// windows (south), outline only
+for(let x=-7.4;x<=7.4;x+=2.47)line([[x,0,7],[x,6.6,7]]);
+[0,3.6,6.6].forEach(y=>line([[-7.4,y,7],[7.4,y,7]]));
+
+// north wall, mezzanine, rail, columns
+box(15.5,7,.3,0,3.5,-8.2);
+box(10.9,.45,4.4,2.05,3.7,-5.8);box(4.1,.45,1.1,-5.45,3.7,-7.45);box(4.1,.45,1.5,-5.45,3.7,-4.35);
+for(let x=-7;x<=7;x+=1.4)line([[x,3.9,-3.6],[x,4.8,-3.6]]);
+line([[-7.4,4.8,-3.6],[7.4,4.8,-3.6]]);
+light([[-7.4,3.55,-3.55],[7.4,3.55,-3.55]]);
+
+
+// realistic staircase: shaded stone, glass balustrade, step lights
+scene.add(new T.AmbientLight(0x8d9ccc,.62));
+const sun=new T.DirectionalLight(0xe4e9ff,.42);sun.position.set(3,8,6);scene.add(sun);
+[[-2,1.4,-4.6],[-4,2.6,-4.6],[-5.8,4,-4.6]].forEach(q=>{const l=new T.PointLight(0xffc780,.55,4.5);l.position.set(...q);scene.add(l)});
+function marble(base,vein){
+  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+  g.fillStyle=base;g.fillRect(0,0,512,512);g.strokeStyle=vein;
+  for(let i=0;i<34;i++){let x=Math.random()*512,y=Math.random()*512;g.lineWidth=i%9?.7:2.4;g.globalAlpha=.15+Math.random()*.4;g.beginPath();g.moveTo(x,y);for(let k=0;k<12;k++){x+=Math.random()*46-12;y+=Math.random()*40-18;g.lineTo(x,y)}g.stroke()}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t;
+}
+const stone=new T.MeshStandardMaterial({map:marble('#e4e1dc','#6f7486'),roughness:.28,metalness:.05});
+const plaster=new T.MeshStandardMaterial({color:0xb9b2aa,roughness:.8});
+const metal=new T.MeshStandardMaterial({color:0x2a2623,roughness:.35,metalness:.7});
+const glass=new T.MeshStandardMaterial({color:0xbfd8ff,transparent:true,opacity:.17,roughness:.05,metalness:.3,side:T.DoubleSide,depthWrite:false});
+function solid(g,m,x,y,z){const o=new T.Mesh(g,m);o.position.set(x,y,z);scene.add(o);return o}
+function slab(points,depth,m,z){
+  const s=new T.Shape(points.map(p=>new T.Vector2(...p)));
+  return solid(new T.ExtrudeGeometry(s,{depth,bevelEnabled:false}),m,0,0,z);
+}
+const body=[[-1.4,0]];
+for(let i=0;i<13;i++){const x=-1.4-i*.4,y=(i+1)*.3-.07;body.push([x,y],[x-.4,y])}
+body.push([-6.6,3.45],[-2.1,0]);
+slab(body,1.66,plaster,-6.83);
+for(let i=0;i<13;i++){
+  const x=-1.6-i*.4,y=(i+1)*.3;
+  solid(new T.BoxGeometry(.46,.07,1.74),stone,x+.03,y-.035,-6);
+  light([[x+.23,y-.085,-5.17],[x+.23,y-.085,-6.83]],0xffd79a,.009);
+}
+solid(new T.BoxGeometry(.85,.07,1.74),stone,-7.02,3.865,-6);
+slab([[-1.45,.3],[-6.6,4.16],[-6.6,5],[-1.45,1.14]],.03,glass,-5.14);
+const rail=new T.CatmullRomCurve3([[-1.15,1.13,-5.12],[-1.45,1.17,-5.12],[-6.6,5.03,-5.12],[-7.4,5.03,-5.12]].map(q=>new T.Vector3(...q)),false,'catmullrom',.05);
+solid(new T.TubeGeometry(rail,90,.045,10),metal,0,0,0);
+light([[-1.45,.33,-5.11],[-6.6,4.19,-5.11]],0xfff0d6,.012);
+
+// finished furniture: rounded upholstery, marble tables, metal legs
+function weave(base,dot,step){
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  g.fillStyle=base;g.fillRect(0,0,64,64);g.fillStyle=dot;
+  for(let x=0;x<64;x+=step)for(let y=0;y<64;y+=step)if((x+y)/step%2==0)g.fillRect(x,y,step,step);
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);return t;
+}
+const cloth=(map)=>new T.MeshStandardMaterial({map,roughness:.95});
+const sofa=cloth(weave('#6d7190','#676b89',2)),seatF=cloth(weave('#777b9a','#717594',2)),check=cloth(weave('#c9cbd6','#2f3247',8)),navy=cloth(weave('#363b59','#32364f',2));
+const black=new T.MeshStandardMaterial({color:0x17161a,roughness:.25,metalness:.4});
+function rbox(w,h,d,r,m,x,y,z){
+  const a=w/2-r,b=d/2-r,k=r,s=new T.Shape();
+  s.moveTo(-a,-b+k);s.quadraticCurveTo(-a,-b,-a+k,-b);s.lineTo(a-k,-b);s.quadraticCurveTo(a,-b,a,-b+k);
+  s.lineTo(a,b-k);s.quadraticCurveTo(a,b,a-k,b);s.lineTo(-a+k,b);s.quadraticCurveTo(-a,b,-a,b-k);s.closePath();
+  const g=new T.ExtrudeGeometry(s,{depth:h-2*r,bevelThickness:r,bevelSize:r,bevelSegments:4,curveSegments:6});
+  g.rotateX(-Math.PI/2);g.center();return solid(g,m,x,y,z);
+}
+const leg=(x,z,h)=>solid(new T.CylinderGeometry(.035,.02,h,10),metal,x,h/2,z);
+// L-shaped sofa: plinth, seat cushions, back cushions, arm
+[[-1.27,2.05],[1.67,2.05]].forEach(([x,w])=>{
+  rbox(w,.26,1.3,.06,sofa,x,.27,3.6);
+  [-1,1].forEach(k=>{rbox(w/2-.03,.2,.95,.08,seatF,x+k*w/4,.5,3.43);rbox(w/2-.04,.55,.32,.13,sofa,x+k*w/4,.82,4.05)});
+});
+rbox(1.3,.26,2.8,.06,sofa,2.1,.27,1.5);
+[.58,1.5,2.42].forEach(z=>{rbox(.95,.2,.9,.08,seatF,1.93,.5,z);rbox(.32,.55,.9,.13,sofa,2.56,.82,z)});
+rbox(1.3,.45,.25,.1,sofa,2.1,.62,.12);rbox(.25,.45,1.3,.1,sofa,-2.3,.62,3.6);
+[[-2.2,3],[-.3,3],[.65,3],[2.65,4.15],[1.55,.15],[2.65,.15],[-2.2,4.15]].forEach(([x,z])=>leg(x,z,.15));
+[[-1.75,3.78,0,check],[-.65,3.8,.25,navy],[1.15,3.78,-.2,check],[2.3,3.55,-.8,navy],[2.32,2.1,-1.5,check],[2.32,.6,-1.7,navy]].forEach(([x,z,a,m])=>{
+  const o=rbox(.52,.46,.18,.085,m,x,.84,z);o.rotation.set(-.18,a,0,'YXZ');
+});
+// lamp console set into the sofa
+rbox(.8,.5,1.2,.03,black,.2,.36,3.6);solid(new T.CylinderGeometry(.13,.16,.05,24),metal,.2,.64,3.75);
+lamp(.2,.88,3.75,.21);rbox(.42,.03,.3,.01,stone,.2,.63,3.25);
+// armchairs
+[[-3.6,-1.4,-1],[-3.6,2.9,1]].forEach(([x,z,k])=>{
+  rbox(1,.24,.95,.1,navy,x,.45,z);rbox(.8,.13,.72,.06,seatF,x,.62,z-k*.06);
+  const b=rbox(.95,.62,.2,.095,navy,x,.86,z+k*.45);b.rotation.x=k*.14;
+  [-.52,.52].forEach(a=>rbox(.14,.3,.8,.065,sofa,x+a,.66,z));
+  [[-.42,-.4],[.42,-.4],[-.42,.4],[.42,.4]].forEach(([a,c])=>leg(x+a,z+c,.36));
+});
+// coffee tables: marble over black frames, tray, books, side stool
+rbox(1.8,.1,1.3,.025,stone,-1.6,.55,1);rbox(1.5,.46,1,.02,black,-1.6,.27,1);
+solid(new T.BoxGeometry(1.3,.05,1),glass,-.3,.43,1.9);
+[[-.9,1.45],[.3,1.45],[-.9,2.35],[.3,2.35]].forEach(([x,z])=>leg(x,z,.42));
+solid(new T.CylinderGeometry(.27,.27,.05,32),black,-1.2,.63,.7);
+solid(new T.CylinderGeometry(.09,.06,.2,20),metal,-1.2,.75,.7);
+[0,1,2].forEach(i=>rbox(.42-i*.03,.035,.3,.012,i%2?navy:stone,0,.47+i*.036,1.9));
+solid(new T.CylinderGeometry(.22,.17,.55,32),black,-4.5,.28,-.9);
+
+// ceiling, cove lights, linear strips
+const loop=(x1,x2,z1,z2,y)=>[[x1,y,z1],[x2,y,z1],[x2,y,z2],[x1,y,z2],[x1,y,z1]];
+line(loop(-7.4,7.4,-8,7,7),faint);
+light(loop(-5.5,1.5,-2.5,4.5,6.85),0xffd79a,.06);
+line(loop(-5.9,1.9,-2.9,4.9,6.95));
+light([[3.5,6.9,-3],[3.5,6.9,6]]);
+light([[5.8,6.9,-3],[5.8,6.9,6]],0xfff0d6,.015);
+light([[-6,3.42,-4.5],[6,3.42,-4.5]]);
+light([[-4,3.42,-7],[6,3.42,-5]],0xfff0d6,.015);
+
+// crystal chandelier over the seating area
+const pts=[];
+for(let i=-4;i<=4;i++)for(let k=-4;k<=4;k++){
+  const n=Math.abs(i)+Math.abs(k);if(n>5)continue;
+  const x=-2+i*.28,z=1+k*.28,y=4.6+n*.2+((i*k)%3)*.08;
+  pts.push(new T.Vector3(x,y,z));
+  line([[x,7,z],[x,y,z]],faint);
+}
+scene.add(new T.Points(new T.BufferGeometry().setFromPoints(pts),new T.PointsMaterial({color:0xfff3df,size:.11})));
+
+// ---- detail pass ----
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const rect=(x,y1,y2,z1,z2,m)=>line([[x,y1,z1],[x,y2,z1],[x,y2,z2],[x,y1,z2],[x,y1,z1]],m);
+const ring=(x,y,z,r,m=ink)=>line(Array.from({length:25},(_,i)=>[x+Math.cos(i*Math.PI/12)*r,y,z+Math.sin(i*Math.PI/12)*r]),m);
+function veins(x,y1,y2,z1,z2,n){
+  for(let i=0;i<n;i++){
+    let y=y2-rnd()*(y2-y1)*.4,z=z1+rnd()*(z2-z1);const p=[[x,y,z]];
+    for(let k=0;k<7;k++){y=Math.max(y1,y-rnd()*.65);z=Math.min(z2,Math.max(z1,z+(rnd()-.4)*.7));p.push([x,y,z])}
+    line(p,i%3?faint:ink);
+  }
+}
+const fly=[];for(let i=0;i<160;i++)fly.push(new T.Vector3(-3+rnd()*5.5,.3+rnd()*rnd()*2.6,-6.5+rnd()*3));
+scene.add(new T.Points(new T.BufferGeometry().setFromPoints(fly),new T.PointsMaterial({color:0xffd98a,size:.035})));
+// mezzanine: glass panels, art column, doors, windows behind
+for(let x=-7;x<7;x+=2.8)line([[x+.15,4,-3.6],[x+.75,4.7,-3.6]],faint);
+box(1.1,2.6,.1,-.6,5.25,-7.98,soft);for(let i=0;i<60;i++){const x=-1.1+rnd(),y=4+rnd()*2.5;line([[x,y,-7.9],[x+.07,y+.05,-7.9]])}
+[-5.5,2,4.6].forEach(x=>{line([[x,3.95,-8],[x,6,-8],[x+1.8,6,-8],[x+1.8,3.95,-8]]);line([[x+.9,3.95,-8],[x+.9,6,-8]])});
+[-5,-3.9,5.6].forEach(x=>{line([[x,0,-8],[x,2.6,-8],[x+.9,2.6,-8],[x+.9,0,-8]]);line([[x+.75,1.2,-7.98],[x+.75,1.4,-7.98]])});
+// curtains, downlights, air vents, rounded cove trim
+[-7.1,6.2].forEach(x=>{for(let i=0;i<8;i++)line([[x+i*.12,0,6.85+(i%2)*.1],[x+i*.12,6.6,6.85+(i%2)*.1]],faint)});
+for(let x=-6.5;x<=6.5;x+=1.85){lamp(x,3.44,-3.9,.035);lamp(x,6.92,6,.04)}
+[-5,3].forEach(x=>{for(let i=0;i<4;i++)line([[x,3.45,-5.4+i*.08],[x+2.4,3.45,-5.4+i*.08]])});
+light([[-5.2,6.8,-2.2],[1.2,6.8,-2.2],[1.2,6.8,4.2],[-5.2,6.8,4.2],[-5.2,6.8,-2.2]],0xffc780,.015);
+// chandelier lattice and crystal drops
+for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++)if(pts[i].distanceTo(pts[j])<.42)line([pts[i].toArray(),pts[j].toArray()],faint);
+pts.forEach((q,i)=>{if(i%4==0){const d=.15+rnd()*.5;line([q.toArray(),[q.x,q.y-d,q.z]],faint);lamp(q.x,q.y-d,q.z,.04)});
+
+// finished fittings
+const mat=(color,rough=.6,metalness=0)=>new T.MeshStandardMaterial({color,roughness:rough,metalness});
+const blue=new T.MeshStandardMaterial({map:marble('#7e93bd','#f4ead2'),roughness:.22});
+const bronze=mat(0x8a7058,.4,.55),white=mat(0xf1eee8,.35),bark=mat(0x4a3628,.9),leaf=mat(0x2f5a3c,.8),soil=mat(0x1f3326,.95);
+const bx=(w,h,d,m,x,y,z)=>solid(new T.BoxGeometry(w,h,d),m,x,y,z);
+const ball=(r,m,x,y,z)=>solid(new T.SphereGeometry(r,14,10),m,x,y,z);
+const tube=(pts,r,m)=>solid(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(q=>new T.Vector3(...q))),20,r,7),m,0,0,0);
+// TV wall: marble slab, fluted panels, screen, fireplace console
+bx(.12,5.6,3.6,blue,-7.36,3.4,.8);
+[-1.45,3.05].forEach(z=>{for(let i=-3;i<=3;i++)solid(new T.CylinderGeometry(.065,.065,6.4,10),bronze,-7.38,3.3,z+i*.13)});
+const scr=document.createElement('canvas');scr.width=256;scr.height=144;const sg=scr.getContext('2d');
+const gr=sg.createLinearGradient(0,0,256,144);gr.addColorStop(0,'#10224f');gr.addColorStop(.55,'#5aa9e6');gr.addColorStop(1,'#d9d4ff');sg.fillStyle=gr;sg.fillRect(0,0,256,144);
+bx(.1,1.22,2.18,black,-7.24,2.1,.8);
+solid(new T.PlaneGeometry(2.08,1.12),new T.MeshBasicMaterial({map:new T.CanvasTexture(scr)}),-7.18,2.1,.8).rotation.y=Math.PI/2;
+bx(.6,.14,3.8,stone,-7.1,.66,.8);bx(.5,.56,3.8,black,-7.15,.31,.8);
+for(let i=0;i<26;i++){const h=.08+rnd()*.16;solid(new T.ConeGeometry(.04,h,6),new T.MeshBasicMaterial({color:i%2?0xff8a30:0xffc566}),-6.86,.24+h/2,-.5+i*.1)}
+// shelf wall: blue marble, bronze cabinets, glass shelves, decor
+bx(.1,2.8,2.8,blue,7.36,1.85,.5);bx(.1,2.9,.3,stone,7.29,1.85,.5);
+bx(.6,.3,7.5,black,7.15,.22,.5);bx(.66,.06,7.6,stone,7.13,.4,.5);
+[-2.3,3.3].forEach(z=>{
+  bx(.08,3.1,1.8,bronze,7.4,1.9,z);[-.9,0,.9].forEach(o=>bx(.5,3.1,.04,metal,7.17,1.9,z+o));
+  for(let y=.75;y<3.5;y+=.7)bx(.5,.035,1.8,metal,7.17,y,z);
+  for(let y=.75;y<3;y+=.7)[-.6,-.25,.3,.65].forEach(o=>{
+    const k=rnd(),h=.16+rnd()*.26;
+    if(k<.35)solid(new T.CylinderGeometry(.05,.11,h,16),k<.17?white:blue,7.05,y+h/2+.02,z+o);
+    else if(k<.6)ball(.11,k<.48?bronze:white,7.05,y+.13,z+o);
+    else for(let i=0;i<3;i++)bx(.24,h+i*.03,.055,[black,white,navy][i],7.08,y+(h+i*.03)/2+.02,z+o+i*.06);
+  });
+});
+// columns
+[2.2,4.6].forEach((x,i)=>{bx(.55,3.5,.55,i?stone:bronze,x,1.75,-4)});
+// garden: stone planter, soil, plants, tree, two white deer
+bx(3.7,.32,2,stone,0,.16,-5.6);bx(3.5,.04,1.8,soil,0,.34,-5.6);
+for(let i=0;i<150;i++){const r=.035+rnd()*.07;const o=solid(new T.IcosahedronGeometry(r,0),leaf,-1.7+rnd()*3.4,.36+r*.6,-6.45+rnd()*1.7);if(i%9==0)ball(.03,i%2?white:blue,o.position.x,o.position.y+r+.02,o.position.z)}
+tube([[1,.35,-6.1],[.85,1,-6.05],[1.15,1.6,-6.15],[.9,2.2,-6.1]],.09,bark);
+[[.9,2.3,-6.1],[.45,1.9,-6.2],[1.45,1.75,-6],[1.3,2.3,-6.2]].forEach(([x,y,z])=>{tube([[1,1.3,-6.1],[x,y,z]],.035,bark);for(let i=0;i<45;i++)solid(new T.IcosahedronGeometry(.06+rnd()*.05,0),leaf,x+(rnd()-.5)*.7,y+(rnd()-.5)*.3,z+(rnd()-.5)*.6)});
+function deer(x,z,k){
+  const g=new T.Group();g.position.set(x,.36,z);g.scale.setScalar(k);scene.add(g);
+  const add=o=>g.add(o);
+  const b=ball(.22,white,0,.62,0);b.scale.set(1.45,.85,.75);add(b);
+  [[-.2,-.09],[-.2,.09],[.2,-.09],[.2,.09]].forEach(([a,c])=>add(tube([[a,.55,c],[a*1.1,.28,c],[a,0,c]],.028,white)));
+  add(tube([[.22,.66,0],[.36,.88,0],[.4,1.04,0]],.065,white));
+  const h=ball(.095,white,.46,1.07,0);h.scale.x=1.5;add(h);
+  [-1,1].forEach(c=>{add(tube([[.4,1.12,c*.05],[.3,1.36,c*.16],[.4,1.56,c*.24]],.014,white));add(tube([[.32,1.32,c*.14],[.45,1.42,c*.2]],.01,white))});
+}
+deer(-.7,-5.25,1);deer(.3,-5.1,.65);
+// mezzanine art panel and doors
+bx(1.1,2.6,.1,blue,-.6,5.25,-7.99);
+[-5,-3.9,5.6].forEach(x=>{bx(.86,2.55,.08,bronze,x+.45,1.28,-8);ball(.035,white,x+.72,1.3,-7.93)});
+// curtains
+[-7.1,6.2].forEach(x=>{for(let i=0;i<8;i++)solid(new T.CylinderGeometry(.075,.085,6.6,8),navy,x+i*.12,3.3,6.9)});
+// chandelier: metal frame and glass crystals
+const gem=new T.MeshStandardMaterial({color:0xcfe0ff,roughness:.05,metalness:.6,transparent:true,opacity:.8,emissive:0x34447a});
+pts.forEach((q,i)=>{ball(i%7?.04:.09,gem,q.x,q.y,q.z)});
+bx(2.5,.06,2.5,metal,-2,6.96,1);
+
+// camera stops traced from the video: position, target, caption
 const stops=[
-{p:[0,3.2,7.5],t:[0,2.4,-4],title:'A home that responds.',copy:'A double-height living space where architecture, lighting and intelligent control work as one.'},
-{p:[3,3.2,6.2],t:[.2,2.1,-3.6],title:'The living room.',copy:'Layered ambient light, architectural details and a comfortable space designed around everyday life.'},
-{p:[5.3,3.3,3.4],t:[-7.5,3,-.2],title:'The media wall.',copy:'A dedicated feature wall, integrated display and concealed accent lighting.'},
-{p:[2.6,3.1,-.8],t:[-4.3,2.4,-5.4],title:'Light along every step.',copy:'The staircase becomes a feature, with discreet tread lighting and a transparent balustrade.'},
-{p:[-1.8,4.2,-1.7],t:[1,2.5,-5.8],title:'A garden within.',copy:'A quiet indoor garden softens the architecture and brings a natural focal point into the home.'},
-{p:[-4.8,3.1,-.5],t:[8,2.8,-.4],title:'Designed storage.',copy:'Warm display lighting gives the shelving depth while keeping the room visually calm.'},
-{p:[-2.4,5.4,-5.4],t:[1,3.4,2],title:'The upper level.',copy:'A mezzanine overlooking the living space, connected by a continuous architectural lighting language.'},
-{p:[0,8.8,11],t:[0,2.6,-.4],title:'One connected experience.',copy:'Lucia Electrical brings lighting, power, automation and intelligent infrastructure together.'}
+ [[.5,3,6.8],[0,2.4,-4],'Stair garden','Double-height living room, mezzanine above. Scroll to move.'],
+ [[2.8,3.1,5.6],[.5,2.5,-4],'Living room','Sofa and floor light lines.'],
+ [[3.8,3.2,3.8],[-4,2.8,-2.5],'Turning to the TV wall','The chandelier comes into view.'],
+ [[4.6,3.1,1],[-7,3.2,.6],'TV wall','Vertical accent strips and ceiling cove.'],
+ [[-.4,2.5,-1.6],[-3.8,1.7,-6],'Staircase','Stone steps with a light under each tread.'],
+ [[-3.8,3,-3],[3,1.6,0],'From the stair','Looking back across the room.'],
+ [[-3.6,2.7,-1],[7,2,0],'Shelf wall','Lit shelving on the east side.'],
+ [[-4.6,3.4,1],[7,2.3,1.2],'Full room','Sofa, shelf wall and windows together.']
 ];
-const path=new THREE.CatmullRomCurve3(stops.map(s=>new THREE.Vector3(...s.p)),false,'centripetal');const targetPath=new THREE.CatmullRomCurve3(stops.map(s=>new THREE.Vector3(...s.t)),false,'centripetal');const target=new THREE.Vector3();let progress=0,goal=0,last=-1;const title=document.getElementById('scene-title'),copy=document.getElementById('scene-copy'),bar=document.getElementById('progress');const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function read(){const max=document.documentElement.scrollHeight-innerHeight;goal=max>0?Math.min(1,Math.max(0,scrollY/max)):0}
-addEventListener('scroll',read,{passive:true});function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<650?70:55;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,isMobile?(lowMemory?.85:1.15):(lowMemory?1:1.5)));renderer.setSize(innerWidth,innerHeight);read()}
-addEventListener('resize',resize);resize();
-let frame=0,rafId=0,rendering=false,renderFailed=false;
-function stopRendering(){rendering=false;if(rafId)cancelAnimationFrame(rafId);rafId=0;}
-function animate(){
- if(!rendering||document.hidden||renderFailed)return;
- progress+=(goal-progress)*(reduced?1:.075);
- path.getPointAt(progress,camera.position);targetPath.getPointAt(progress,target);camera.lookAt(target);
- const idx=Math.min(stops.length-1,Math.round(progress*(stops.length-1)));
- if(idx!==last){last=idx;title.textContent=stops[idx].title;copy.textContent=stops[idx].copy}
- bar.style.width=(progress*100)+'%';frame+=.006;
- try{renderer.render(scene,camera);}catch(error){
-  renderFailed=true;stopRendering();console.error('Lucia Electrical render failed:',error);
-  showFallback('The 3D scene encountered a rendering error. Reload the page to try again.');
-  return;
- }
- rafId=requestAnimationFrame(animate);
+const curve=i=>new T.CatmullRomCurve3(stops.map(s=>new T.Vector3(...s[i])),false,'centripetal');
+const path=curve(0),look=curve(1),v=new T.Vector3();
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let goal=0,p=0,last=-1;
+const read=()=>{goal=Math.min(1,Math.max(0,scrollY/(document.documentElement.scrollHeight-innerHeight||1)))};
+addEventListener('scroll',read,{passive:true});
+function size(){
+  R.setSize(innerWidth,innerHeight);
+  cam.aspect=innerWidth/innerHeight;
+  cam.fov=cam.aspect<1?78:55;
+  cam.updateProjectionMatrix();read();
 }
-function startRendering(){if(rendering||document.hidden||renderFailed)return;rendering=true;rafId=requestAnimationFrame(animate);}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRendering();else startRendering();});
-startRendering();
+addEventListener('resize',size);size();
+(function frame(){
+  p+=(goal-p)*(calm?1:.09);
+  path.getPoint(p,cam.position);look.getPoint(p,v);cam.lookAt(v);
+  const i=Math.round(p*(stops.length-1));
+  if(i!==last){last=i;t.textContent=stops[i][2];d.textContent=stops[i][3]}
+  bar.style.width=p*100+'%';
+  R.render(scene,cam);
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
