@@ -19,10 +19,55 @@ body{overflow-x:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;disp
 #fallback{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:5;background:#101827}
 @media(max-width:600px){.hud{padding-left:17px;padding-right:17px}.pill{font-size:.6rem}.hint{right:10px}.bottom{padding-right:18px}}
 @media(prefers-reduced-motion:reduce){.hint{display:none}}
+
+/* Interactive lighting + portfolio */
+.control-dock{position:fixed;z-index:6;right:20px;top:50%;transform:translateY(-50%);width:min(290px,calc(100vw - 34px));padding:16px;border:1px solid #ffffff35;border-radius:22px;background:linear-gradient(145deg,#17243bd9,#111827c9);backdrop-filter:blur(24px) saturate(155%);box-shadow:0 20px 70px #0008;pointer-events:auto}
+.dock-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.dock-head strong{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}.live{font-size:.58rem;color:#91f0c5;letter-spacing:.12em}
+.room-list{display:grid;gap:7px}.room-control{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid #ffffff18;border-radius:13px;background:#ffffff08;color:#edf2f8;font:inherit;text-align:left}.room-control small{display:block;color:#9eacc1;font-size:.65rem;margin-top:2px}.switch{width:35px;height:20px;border-radius:99px;background:#4a5364;padding:3px;flex:none;transition:.2s}.switch:after{content:"";display:block;width:14px;height:14px;background:#e8edf5;border-radius:50%;transition:.2s}.room-control[aria-pressed="true"] .switch{background:#c99d62}.room-control[aria-pressed="true"] .switch:after{transform:translateX(15px);background:#fff}
+.voice-row{display:flex;gap:8px;margin-top:10px}.voice-btn{flex:1;border:1px solid #e8bd7b88;background:#e8bd7b1c;color:#ffe0b2;border-radius:12px;padding:10px;font-weight:650;font-size:.72rem}.voice-status{font-size:.65rem;color:#b9c6d8;line-height:1.4;margin:9px 2px 0;min-height:18px}
+.portfolio{position:relative;z-index:4;padding:76px max(20px,calc((100vw - 1120px)/2)) 38px;background:linear-gradient(180deg,#111b2a,#080e19);border-top:1px solid #ffffff22;pointer-events:auto}
+.portfolio-kicker{color:#e8bd7b;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase}.portfolio h2{font-size:clamp(2rem,5vw,4.4rem);letter-spacing:-.055em;line-height:1.02;margin:12px 0 14px;max-width:780px}.portfolio-intro{color:#bac7d9;max-width:650px;line-height:1.65}
+.asset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:30px 0 46px}.asset-card{position:relative;overflow:hidden;border:1px solid #ffffff25;border-radius:18px;min-height:190px;background:#1a2638}.asset-card img{width:100%;height:100%;min-height:190px;object-fit:cover;display:block;opacity:.86;transition:transform .5s}.asset-card:hover img{transform:scale(1.05)}.asset-card span{position:absolute;left:12px;bottom:12px;padding:7px 10px;border-radius:99px;background:#08111dc9;backdrop-filter:blur(10px);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase}
+.owner-card{border:1px solid #ffffff32;border-radius:26px;padding:clamp(22px,4vw,42px);background:linear-gradient(125deg,#ffffff12,#ffffff04 55%,#d6a85a18);backdrop-filter:blur(22px);box-shadow:0 20px 70px #0006}
+.owner-name{font-size:clamp(1.5rem,4.5vw,3.5rem);font-style:italic;font-weight:850;letter-spacing:-.045em;line-height:1.08;background:linear-gradient(90deg,#fff2c8,#e9b65f,#ff78bd,#9bcaff,#c5ffdb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.owner-role{color:#e8bd7b;text-transform:uppercase;letter-spacing:.18em;font-size:.68rem;margin:10px 0 20px}.contact-links{display:flex;flex-wrap:wrap;gap:10px}.contact-links a{color:#f4f7fc;text-decoration:none;border:1px solid #ffffff35;background:#ffffff0d;padding:11px 15px;border-radius:99px;font-size:.82rem}.contact-links a:hover{background:#ffffff1c}.portfolio-foot{color:#7f8da3;font-size:.7rem;margin-top:30px}
+@media(max-width:760px){.control-dock{top:auto;bottom:calc(78px + env(safe-area-inset-bottom));right:12px;transform:none;width:min(245px,calc(100vw - 24px));padding:11px;border-radius:17px}.dock-head{margin-bottom:8px}.room-list{grid-template-columns:1fr 1fr;gap:5px}.room-control{padding:7px 8px}.room-control small{font-size:.58rem}.switch{width:31px;height:18px}.switch:after{width:12px;height:12px}.room-control[aria-pressed="true"] .switch:after{transform:translateX(13px)}.voice-row{margin-top:7px}.voice-btn{padding:8px}.voice-status{margin-top:6px;font-size:.6rem}.asset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-card,.asset-card img{min-height:145px}.hint{bottom:calc(30px + env(safe-area-inset-bottom));left:17px;right:auto;writing-mode:horizontal-tb}}
+@media(max-width:390px){.control-dock{width:220px}.room-list{grid-template-columns:1fr}.room-control{padding:6px 8px}}
+
 </style>
 </head>
 <body>
 <div id="scroll-track"></div>
+
+<aside class="control-dock" aria-label="Interactive room lighting controls">
+ <div class="dock-head"><strong>Smart lighting</strong><span class="live">● LIVE DEMO</span></div>
+ <div class="room-list">
+  <button class="room-control" data-room="living" aria-pressed="true"><span>Living room<small>Ambient + feature lights</small></span><i class="switch"></i></button>
+  <button class="room-control" data-room="bedroom" aria-pressed="true"><span>Bedroom<small>Comfort lighting</small></span><i class="switch"></i></button>
+  <button class="room-control" data-room="kitchen" aria-pressed="true"><span>Kitchen<small>Task + ceiling lights</small></span><i class="switch"></i></button>
+  <button class="room-control" data-room="exterior" aria-pressed="true"><span>Exterior<small>Facade + security lights</small></span><i class="switch"></i></button>
+ </div>
+ <div class="voice-row"><button class="voice-btn" id="voice-start">Start voice control</button><button class="voice-btn" id="all-on">All on</button></div>
+ <p class="voice-status" id="voice-status" aria-live="polite">Try: “Turn off the living room lights.”</p>
+</aside>
+<section class="portfolio" id="portfolio">
+ <div class="portfolio-kicker">LUCIA ELECTRICAL · ENGINEERING PORTFOLIO</div>
+ <h2>Intelligent spaces.<br>Thoughtful electrical design.</h2>
+ <p class="portfolio-intro">Explore architectural lighting, electrical installations and connected infrastructure designed to make buildings safer, smarter and more comfortable. This walkthrough is an interactive concept demonstration.</p>
+ <div class="asset-grid">
+  <div class="asset-card"><img loading="lazy" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=85" alt="Contemporary luxury living room"><span>Architectural interiors</span></div>
+  <div class="asset-card"><img loading="lazy" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=85" alt="Modern glass house exterior"><span>Modern buildings</span></div>
+  <div class="asset-card"><img loading="lazy" src="https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=900&q=85" alt="Smart home control panel"><span>Smart automation</span></div>
+  <div class="asset-card"><img loading="lazy" src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=900&q=85" alt="Electrical installation work"><span>Electrical systems</span></div>
+ </div>
+ <div class="owner-card">
+  <div class="owner-name">ENGR AFOLABI OLUWASEYI</div>
+  <div class="owner-role">Portfolio owner · Electrical engineering</div>
+  <div class="contact-links"><a href="mailto:Afolabis921@gmail.com">Email · Afolabis921@gmail.com</a><a href="https://wa.me/2348083904910" target="_blank" rel="noopener">WhatsApp only · 0808-390-4910</a></div>
+ </div>
+ <div class="portfolio-foot">LUCIA ELECTRICAL · Designed around people, powered by intelligent infrastructure.</div>
+</section>
+
 <div class="hud">
   <div class="top"><div class="brand">LUCIA <span>/</span> ELECTRICAL</div><div class="pill">Intelligent infrastructure</div></div>
   <div class="bottom"><div class="eyebrow">The living light experience</div><h1 id="scene-title">A home that responds.</h1><p id="scene-copy">Explore a connected living space where architecture, lighting and intelligent control work as one. Scroll to begin the walkthrough.</p><div class="progress"><i id="progress"></i></div></div>
@@ -94,6 +139,35 @@ for(let i=0;i<8;i++){const a=i*Math.PI/4;const arm=mesh(new THREE.CylinderGeomet
 point(-1,4.7,1.2,.8);
 // subtle atmospheric dust
 const dustGeo=new THREE.BufferGeometry(),dust=[];for(let i=0;i<280;i++)dust.push((Math.random()-.5)*13,Math.random()*6,(Math.random()-.5)*13);dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dust,3));scene.add(new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffdca7,size:.018,transparent:true,opacity:.5})));
+
+/* Demo controls: these lights are visual scene simulations, not connected hardware. */
+const roomLights={living:[],bedroom:[],kitchen:[],exterior:[]};
+function roomPoint(room,x,y,z,intensity,color,range){const l=new THREE.PointLight(color,intensity,range,2);l.position.set(x,y,z);scene.add(l);roomLights[room].push(l);return l}
+function roomStrip(room,points,color=0xffd39a){const [core,halo]=glow(points,color,.035);roomLights[room].push(core,halo)}
+// Existing architectural scene remains the visual foundation; these controllable
+// room zones are layered into it so the visitor can test independent lighting.
+roomPoint('living',-2.8,4.8,3.4,2.4,0xffd39a,8);roomPoint('living',3.2,4.4,3.1,2.1,0xffc77e,7);roomPoint('living',-7.9,3.5,-.3,1.4,0xffb86d,5);
+roomStrip('living',[[-4.5,2.2,4.9],[0,2.2,4.9],[3.2,2.2,4.9]]);
+roomPoint('bedroom',2.5,5.2,-6.4,2.2,0xffd7b0,7);roomPoint('bedroom',5.2,3.2,-6.2,1.4,0xffc77e,5);roomStrip('bedroom',[[1.3,3.7,-5.1],[5.8,3.7,-5.1]]);
+roomPoint('kitchen',-5.7,5.7,-5.8,2.2,0xfff0cf,7);roomPoint('kitchen',-3.2,3.3,-6.8,1.5,0xffe0b5,5);roomStrip('kitchen',[[-7.2,3.1,-7.5],[-3.1,3.1,-7.5]]);
+roomPoint('exterior',0,7.5,8.4,2.4,0x9bcaff,12);roomPoint('exterior',-7.8,4.5,8.2,1.5,0x9bcaff,8);roomPoint('exterior',7.8,4.5,8.2,1.5,0x9bcaff,8);
+const roomButtons=[...document.querySelectorAll('.room-control')];
+function setRoom(room,on){roomLights[room].forEach(o=>{if(o.isLight)o.intensity=on?(o.userData.baseIntensity??(o.intensity||1)):0;else if(o.material){o.visible=on}});roomLights[room].forEach(o=>{if(o.isLight&&!o.userData.baseIntensity)o.userData.baseIntensity=roomBase[o.userData.room]||1});const b=document.querySelector('[data-room="'+room+'"]');if(b)b.setAttribute('aria-pressed',String(on));}
+const roomBase={living:2.4,bedroom:2.2,kitchen:2.2,exterior:2.4};
+Object.entries(roomLights).forEach(([room,items])=>items.forEach(o=>{if(o.isLight){o.userData.room=room;o.userData.baseIntensity=o.intensity}}));
+function toggleRoom(room,on){roomLights[room].forEach(o=>{if(o.isLight)o.intensity=on?o.userData.baseIntensity:0;else o.visible=on});const b=document.querySelector('[data-room="'+room+'"]');if(b)b.setAttribute('aria-pressed',String(on))}
+roomButtons.forEach(b=>b.addEventListener('click',()=>{const room=b.dataset.room;toggleRoom(room,b.getAttribute('aria-pressed')!=='true')}));
+document.getElementById('all-on').addEventListener('click',()=>Object.keys(roomLights).forEach(r=>toggleRoom(r,true)));
+const status=document.getElementById('voice-status'),voiceButton=document.getElementById('voice-start');
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null,listening=false;
+function processVoice(text){const s=text.toLowerCase();let room=null;if(s.includes('living room'))room='living';else if(s.includes('bedroom'))room='bedroom';else if(s.includes('kitchen'))room='kitchen';else if(s.includes('outside')||s.includes('exterior'))room='exterior';
+const off=/\b(off|turn off|switch off|shut off)\b/.test(s),on=/\b(on|turn on|switch on)\b/.test(s);
+if(s.includes('all lights')||s.includes('every light')){Object.keys(roomLights).forEach(r=>toggleRoom(r,!off));status.textContent=off?'All demonstration lights switched off.':'All demonstration lights switched on.';return}
+if(!room||(!off&&!on)){status.textContent='Command not recognised. Try “Turn off the living room lights.”';return}
+toggleRoom(room,on&&!off);status.textContent=(on&&!off?'Turned on the ':'Turned off the ')+room+' lights.'}
+if(!SpeechRecognition){voiceButton.disabled=true;voiceButton.textContent='Voice unavailable';status.textContent='Voice recognition is not supported in this browser. Use the room switches instead.'}
+else{recognition=new SpeechRecognition();recognition.lang='en-NG';recognition.continuous=false;recognition.interimResults=false;recognition.onresult=e=>processVoice(e.results[0][0].transcript);recognition.onerror=e=>{status.textContent='Microphone issue: '+e.error+'. Check browser permission.'};recognition.onend=()=>{listening=false;voiceButton.textContent='Start voice control'};voiceButton.addEventListener('click',()=>{if(listening){recognition.stop();return}try{recognition.start();listening=true;voiceButton.textContent='Listening…';status.textContent='Listening. Say a room and “turn on” or “turn off”.'}catch(e){status.textContent='Voice could not start. Try again or check microphone permission.'}})}
+
 const stops=[
 {p:[0,3.2,7.5],t:[0,2.4,-4],title:'A home that responds.',copy:'A double-height living space where architecture, lighting and intelligent control work as one.'},
 {p:[3,3.2,6.2],t:[.2,2.1,-3.6],title:'The living room.',copy:'Layered ambient light, architectural details and a comfortable space designed around everyday life.'},
