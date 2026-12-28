@@ -48,11 +48,11 @@ function addAsset(name,position,scale,rotation=0){if(!assets[name])return null;c
 Promise.all(assetList.map(loadAsset)).then(()=>{
 // Longitudinal composition: home foreground, civic/commercial building beyond, street corridor in the distance.
 addAsset('house',[0,0,0],8,Math.PI);
-addAsset('building',[0,-1,-105],15,Math.PI);
-addAsset('street',[0,-1,-235],15,Math.PI);
-for(let i=0;i<5;i++){addAsset('lamp',[-24,-1,-220-i*13],12,0);addAsset('lamp',[24,-1,-220-i*13],12,Math.PI)}
+addAsset('building',[0,0,-105],15,Math.PI);
+addAsset('street',[0,0,-235],15,Math.PI);
+for(let i=0;i<5;i++){addAsset('lamp',[-18,0,-242-i*18],12,0);addAsset('lamp',[18,0,-242-i*18],12,Math.PI)}
 // Additional downloaded roadway pieces frame the street approach.
-addAsset('road',[0,-1,-265],14,0);addAsset('road',[0,-1,-300],14,0);
+for(let i=0;i<6;i++)addAsset('road',[0,-.4,-252-i*13.75],14,0);
 status.textContent='Architectural assets ready';bar.style.width='100%';setTimeout(()=>{loader.style.opacity='0';setTimeout(()=>loader.remove(),850)},350);
 });
 const chapters=[
