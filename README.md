@@ -55,7 +55,7 @@ Interior and switch asset sources (CC0 1.0):
 
 The browser continues to load the original GLB files directly from Mint; no local asset copies or alternate fallback models are introduced.
 
-- The house, commercial building and living room are requested first so the opening portion of the journey can appear before the full asset set finishes.
+- The house is requested first; as soon as it loads (or its request times out), the opening scene is revealed while the remaining assets continue loading in the background.
 - Kitchen, bedroom, server room, switches, streetscape, lamps and road assets load progressively after the core scene.
 - The loader limits concurrent requests on constrained connections/devices and allows the visitor into the scene once the core assets have completed or timed out.
 - Connection hints (effectiveType and saveData) and device capability hints (deviceMemory and hardwareConcurrency) reduce rendering pixel ratio and disable antialiasing on constrained devices.
