@@ -55,7 +55,7 @@ let renderScale=(lowNetwork()||constrainedDevice)?0.8:Math.min(devicePixelRatio|
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x091522);scene.fog=new THREE.Fog(0x091522,75,240);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,1000);
 const renderer=new THREE.WebGLRenderer({antialias:!(lowNetwork()||constrainedDevice),powerPreference:lowNetwork()?'low-power':'high-performance'});renderer.setPixelRatio(renderScale);renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
-function adaptRendering(){const next=lowNetwork()||constrainedDevice?.8:Math.min(devicePixelRatio||1,1.5);if(Math.abs(next-renderScale)>.05){renderScale=next;renderer.setPixelRatio(renderScale);renderer.setSize(innerWidth,innerHeight)}}
+function adaptRendering(){const next=(lowNetwork()||constrainedDevice)?0.8:Math.min(devicePixelRatio||1,1.5);if(Math.abs(next-renderScale)>.05){renderScale=next;renderer.setPixelRatio(renderScale);renderer.setSize(innerWidth,innerHeight)}}
 connection?.addEventListener?.('change',adaptRendering);
 scene.add(new THREE.HemisphereLight(0xc8ddf2,0x18212c,1.4));
 const sun=new THREE.DirectionalLight(0xffe3bd,2.1);sun.position.set(-35,60,45);scene.add(sun);
