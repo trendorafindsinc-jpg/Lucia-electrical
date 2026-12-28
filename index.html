@@ -137,7 +137,8 @@ hub.querySelectorAll('.hub-switch').forEach(button=>{button.addEventListener('cl
 hub.addEventListener('pointerleave',()=>{if(matchMedia('(hover:hover) and (pointer:fine)').matches){hubCloseTimer=setTimeout(closeHub,260)}});
 hub.addEventListener('pointerenter',()=>clearTimeout(hubCloseTimer));
 hub.addEventListener('focusout',e=>{if(!hub.contains(e.relatedTarget))hubCloseTimer=setTimeout(closeHub,500)});
-\nlet goal=0,progress=0;const track=document.getElementById('journey');
+
+let goal=0,progress=0;const track=document.getElementById('journey');
 function readScroll(){const max=track.offsetHeight-innerHeight;goal=max>0?Math.max(0,Math.min(1,scrollY/max)):0}
 addEventListener('scroll',readScroll,{passive:true});function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<650?58:43;camera.updateProjectionMatrix();renderer.setPixelRatio(renderScale);renderer.setSize(innerWidth,innerHeight);readScroll()}addEventListener('resize',resize);resize();
 const heading=document.getElementById('heading'),description=document.getElementById('description'),chapter=document.getElementById('chapter'),index=document.getElementById('index'),meter=document.getElementById('meterfill');let last=-1;
