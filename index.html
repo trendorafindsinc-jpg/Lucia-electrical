@@ -46,46 +46,59 @@
 'use strict';
 const status=document.getElementById('loadstatus'),bar=document.getElementById('loadbar'),loader=document.getElementById('loader');
 if(!window.THREE||!THREE.GLTFLoader){status.textContent='3D viewer could not start. Please refresh in a WebGL browser.';return}
+const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+const deviceMemory=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
+const networkType=()=>connection?.effectiveType||'unknown';
+const lowNetwork=()=>!!(connection?.saveData||/^(slow-2g|2g)$/.test(networkType()));
+const constrainedDevice=deviceMemory<=2||cores<=4;
+let renderScale=(lowNetwork()||constrainedDevice)?0.8:Math.min(devicePixelRatio||1,1.5);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x091522);scene.fog=new THREE.Fog(0x091522,75,240);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,1000);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:!(lowNetwork()||constrainedDevice),powerPreference:lowNetwork()?'low-power':'high-performance'});renderer.setPixelRatio(renderScale);renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+function adaptRendering(){const next=(lowNetwork()||constrainedDevice)?0.8:Math.min(devicePixelRatio||1,1.5);if(Math.abs(next-renderScale)>.05){renderScale=next;renderer.setPixelRatio(renderScale);renderer.setSize(innerWidth,innerHeight)}}
+connection?.addEventListener?.('change',adaptRendering);
 scene.add(new THREE.HemisphereLight(0xc8ddf2,0x18212c,1.4));
 const sun=new THREE.DirectionalLight(0xffe3bd,2.1);sun.position.set(-35,60,45);scene.add(sun);
 const fill=new THREE.DirectionalLight(0x8dbbdf,.65);fill.position.set(35,24,-50);scene.add(fill);
-const loader3d=new THREE.GLTFLoader();const assets={};let completed=0;const assetList=[
+const loader3d=new THREE.GLTFLoader();const assets={},addedAssets=new Set();let completed=0;
+const assetList=[
 ['house','https://mint.gg/free-3d-models/download/modern-house-exterior.glb'],
 ['building','https://mint.gg/free-3d-models/download/modern-commercial-building.glb'],
+['living','https://mint.gg/free-3d-models/download/furnished-living-room.glb'],
+['kitchen','https://mint.gg/free-3d-models/download/modern-kitchen-interior.glb'],
+['bedroom','https://mint.gg/free-3d-models/download/bedroom-interior.glb'],
+['server','https://mint.gg/free-3d-models/download/server-room-interior.glb'],
 ['street','https://mint.gg/free-3d-models/download/city-street-diorama.glb'],
 ['lamp','https://mint.gg/free-3d-models/download/modern-led-street-light.glb'],
 ['road','https://mint.gg/free-3d-models/download/asphalt-road-segment.glb'],
-['living','https://mint.gg/free-3d-models/download/furnished-living-room.glb'],
-['bedroom','https://mint.gg/free-3d-models/download/bedroom-interior.glb'],
-['kitchen','https://mint.gg/free-3d-models/download/modern-kitchen-interior.glb'],
-['server','https://mint.gg/free-3d-models/download/server-room-interior.glb'],
 ['switch','https://mint.gg/free-3d-models/download/light-switch.glb']
 ];
-function loadAsset([name,url]){return new Promise(resolve=>loader3d.load(url,g=>{assets[name]=g.scene;completed++;bar.style.width=(completed/assetList.length*100)+'%';status.textContent='Loading downloaded 3D assets · '+completed+' / '+assetList.length;resolve(true)},undefined,e=>{console.warn('Asset unavailable:',name,e);completed++;bar.style.width=(completed/assetList.length*100)+'%';status.textContent='Preparing scene · '+completed+' / '+assetList.length;resolve(false)}))}
+const placements={
+house:()=>addAsset('house',[0,0,0],8,Math.PI),
+building:()=>addAsset('building',[0,0,-82],15,Math.PI),
+living:()=>addAsset('living',[0,0,-112],10,Math.PI),
+kitchen:()=>addAsset('kitchen',[0,0,-145],10,Math.PI),
+bedroom:()=>addAsset('bedroom',[0,0,-178],10,Math.PI),
+server:()=>addAsset('server',[0,0,-205],9,Math.PI),
+switch:()=>{addAsset('switch',[-7,1.7,-112],.62,Math.PI/2);addAsset('switch',[-7,1.7,-145],.62,Math.PI/2);addAsset('switch',[-7,1.7,-178],.62,Math.PI/2)},
+street:()=>addAsset('street',[0,0,-235],15,Math.PI),
+lamp:()=>{for(let i=0;i<5;i++){addAsset('lamp',[-18,0,-242-i*18],12,0);addAsset('lamp',[18,0,-242-i*18],12,Math.PI)}},
+road:()=>{for(let i=0;i<6;i++)addAsset('road',[0,-.4,-252-i*13.75],14,0)}
+};
 function addAsset(name,position,scale,rotation=0){if(!assets[name])return null;const obj=assets[name].clone(true);obj.position.set(...position);obj.scale.setScalar(scale);obj.rotation.y=rotation;obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;if(n.material){n.material=n.material.clone();if(n.material.map)n.material.map.anisotropy=renderer.capabilities.getMaxAnisotropy()}}});scene.add(obj);return obj}
-// The imported models are the world. No substitute house/building/road geometry is generated here.
-Promise.all(assetList.map(loadAsset)).then(()=>{
-// Longitudinal composition: home foreground, civic/commercial building beyond, street corridor in the distance.
-addAsset('house',[0,0,0],8,Math.PI);
-addAsset('building',[0,0,-82],15,Math.PI);
-// Real CC0 room interiors carry the camera through the building.
-addAsset('living',[0,0,-112],10,Math.PI);
-addAsset('kitchen',[0,0,-145],10,Math.PI);
-addAsset('bedroom',[0,0,-178],10,Math.PI);
-addAsset('server',[0,0,-205],9,Math.PI);
-// Imported wall switch fixtures are placed inside each furnished room.
-addAsset('switch',[-7,1.7,-112],.62,Math.PI/2);
-addAsset('switch',[-7,1.7,-145],.62,Math.PI/2);
-addAsset('switch',[-7,1.7,-178],.62,Math.PI/2);
-addAsset('street',[0,0,-235],15,Math.PI);
-for(let i=0;i<5;i++){addAsset('lamp',[-18,0,-242-i*18],12,0);addAsset('lamp',[18,0,-242-i*18],12,Math.PI)}
-// Additional downloaded roadway pieces frame the street approach.
-for(let i=0;i<6;i++)addAsset('road',[0,-.4,-252-i*13.75],14,0);
-status.textContent='Architectural assets ready';bar.style.width='100%';setTimeout(()=>{loader.style.opacity='0';setTimeout(()=>loader.remove(),850)},350);
-});
+function mountAsset(name){if(addedAssets.has(name)||!assets[name])return;placements[name]?.();addedAssets.add(name)}
+function loadAsset([name,url]){return new Promise(resolve=>{let settled=false;const finish=ok=>{if(settled)return;settled=true;completed++;bar.style.width=(completed/assetList.length*100)+'%';status.textContent=(lowNetwork()?'Low-bandwidth mode · ':'Loading architectural assets · ')+completed+' / '+assetList.length;resolve(ok)};const timeout=setTimeout(()=>finish(false),25000);loader3d.load(url,g=>{clearTimeout(timeout);assets[name]=g.scene;mountAsset(name);finish(true)},undefined,e=>{clearTimeout(timeout);console.warn('Mint asset unavailable:',name,e);finish(false)})})}
+function loadBatch(items){const concurrency=lowNetwork()?1:constrainedDevice?2:4;let cursor=0;return Promise.all(Array.from({length:Math.min(concurrency,items.length)},async()=>{while(cursor<items.length){const item=items[cursor++];await loadAsset(item)}}))}
+async function startAssetJourney(){
+const opening=assetList.find(([name])=>name==='house');
+const remaining=assetList.filter(([name])=>name!=='house');
+await loadBatch([opening]);
+status.textContent='Opening scene ready · loading the rest progressively';
+bar.style.width=Math.max(10,completed/assetList.length*100)+'%';
+setTimeout(()=>{loader.style.opacity='0';setTimeout(()=>loader.remove(),850)},250);
+loadBatch(remaining).then(()=>{status.textContent='All available Mint assets loaded'});
+}
+startAssetJourney();
 const chapters=[
 {at:0,chapter:'01 / THE RESIDENCE',index:'01 — Arrival',title:'Architecture that comes alive.',copy:'A modern home. A closer look at the systems that make it work.'},
 {at:.07,chapter:'01 / THE RESIDENCE',index:'02 — The approach',title:'A considered first impression.',copy:'The building is the interface. Follow its lines, materials and lighting as the camera approaches.'},
@@ -126,7 +139,7 @@ hub.addEventListener('pointerenter',()=>clearTimeout(hubCloseTimer));
 hub.addEventListener('focusout',e=>{if(!hub.contains(e.relatedTarget))hubCloseTimer=setTimeout(closeHub,500)});
 \nlet goal=0,progress=0;const track=document.getElementById('journey');
 function readScroll(){const max=track.offsetHeight-innerHeight;goal=max>0?Math.max(0,Math.min(1,scrollY/max)):0}
-addEventListener('scroll',readScroll,{passive:true});function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<650?58:43;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);readScroll()}addEventListener('resize',resize);resize();
+addEventListener('scroll',readScroll,{passive:true});function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<650?58:43;camera.updateProjectionMatrix();renderer.setPixelRatio(renderScale);renderer.setSize(innerWidth,innerHeight);readScroll()}addEventListener('resize',resize);resize();
 const heading=document.getElementById('heading'),description=document.getElementById('description'),chapter=document.getElementById('chapter'),index=document.getElementById('index'),meter=document.getElementById('meterfill');let last=-1;
 function animate(){requestAnimationFrame(animate);progress+=(goal-progress)*.055;camCurve.getPointAt(progress,camera.position);const look=lookCurve.getPointAt(progress);camera.lookAt(look);const i=chapters.reduce((best,c,n)=>progress>=c.at?n:best,0);if(i!==last){last=i;const c=chapters[i];chapter.textContent=c.chapter;index.textContent=c.index;heading.textContent=c.title;description.textContent=c.copy}meter.style.width=(progress*100)+'%';renderer.render(scene,camera)}
 animate();
