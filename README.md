@@ -1,35 +1,38 @@
-# Lucia Electrical — Interactive Architectural Portfolio
+# Lucia Electrical — Continuous Architectural Journey
 
-A responsive, scroll-controlled Three.js architectural walkthrough and electrical engineering portfolio.
+The experience is designed as one continuous scroll-controlled 3D world, not a conventional page with separate content sections.
 
-## Run locally
+## Journey sequence
 
-This is a static site. Open `index.html` through a local web server (recommended) or deploy the repository as a static site on Vercel.
+1. Modern residential house exterior — approach, facade and architectural detail.
+2. Commercial building — move beyond the residence into larger electrical and intelligent infrastructure.
+3. Streetscape — leave the building environment and travel into a street corridor with road and street-light assets.
 
-```bash
-npx serve .
-```
+The camera moves continuously with small scroll increments. Chapter copy changes as the visitor travels; it is not a set of separate page panels.
 
-## Experience
+## Downloaded asset sources
 
-- Scroll-driven camera path through eight architectural viewpoints.
-- Double-height living room, mezzanine, staircase, feature wall, shelving and indoor garden.
-- Independent living-room, bedroom, kitchen and exterior lighting demo controls.
-- Browser voice-command demo using the Web Speech API (where supported and microphone permission is granted).
-- Architectural and electrical portfolio gallery using remote photographic assets.
-- Responsive layout and reduced-motion preference support.
-- Portfolio owner identity and direct email / WhatsApp contact links.
+The 3D models are loaded as existing GLB assets from their public download endpoints; the scene does not procedurally build substitute houses, buildings, roads or streetlight models.
 
-## Voice examples
+- [Modern House Exterior — Mint](https://mint.gg/free-3d-models/modern-house-exterior) — CC0 1.0.
+- [Modern Commercial Building — Mint](https://mint.gg/free-3d-models/modern-commercial-building) — CC0 1.0.
+- [City Street Diorama — Mint](https://mint.gg/free-3d-models/city-street-diorama) — CC0 1.0.
+- [Modern LED Street Light — Mint](https://mint.gg/free-3d-models/modern-led-street-light) — CC0 1.0.
+- [Asphalt Road Segment — Mint](https://mint.gg/free-3d-models/asphalt-road-segment) — CC0 1.0.
 
-- “Turn off the living room lights.”
-- “Turn on the bedroom lights.”
-- “Turn off the kitchen lights.”
-- “Turn on the exterior lights.”
-- “Turn off all lights.”
+These model pages identify the assets as CC0 public-domain assets for commercial use. The GLB files are fetched from Mint's download endpoints by the browser at runtime, so the visitor needs an internet connection. The binary models are not currently vendored into this Git repository.
 
-## Important implementation boundary
+## Owner identity
 
-The lighting switches and voice commands change simulated lights in the browser scene only. They do **not** control installed electrical circuits or physical smart-home devices. Real-world control requires compatible controllers, a secure device API or home-automation gateway, authentication, and appropriate electrical installation and safety review.
+**ENGR AFOLABI OLUWASEYI**
 
-Three.js is loaded from cdnjs. The architectural scene is primarily procedural 3D geometry; the portfolio gallery uses remote image assets and therefore requires an internet connection for those photographs.
+Email: Afolabis921@gmail.com  
+WhatsApp: 0808-390-4910
+
+## Technical notes
+
+- Three.js r128 and GLTFLoader.
+- Scroll-controlled Catmull–Rom camera and look-at paths.
+- The imported GLB assets form the visible architecture and streetscape.
+- No live building-management or electrical hardware control is connected.
+- Run locally with `npx serve .` and deploy as a static site.
