@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="An interactive architectural walkthrough exploring intelligent lighting and electrical systems by Lucia Electrical.">
+<title>Lucia Electrical — The Living Light Experience</title>
+<style>
+:root{color-scheme:dark;--ink:#edf2f8;--muted:#aab7c9;--gold:#e8bd7b;--bg:#101827}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+body{overflow-x:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#scroll-track{height:760vh;position:relative;z-index:1;pointer-events:none}
+.hud{position:fixed;z-index:2;inset:0;pointer-events:none;padding:calc(22px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700}.brand span{color:var(--gold)}.pill{border:1px solid #ffffff2a;background:#10182788;backdrop-filter:blur(16px);border-radius:99px;padding:9px 13px;color:#dce5f1;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
+.bottom{max-width:680px;text-shadow:0 2px 18px #080d18}.eyebrow{color:var(--gold);font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;margin-bottom:10px}.bottom h1{font-size:clamp(1.8rem,5vw,3.8rem);line-height:1.02;letter-spacing:-.045em;margin:0 0 12px;font-weight:560}.bottom p{color:#d1d9e5;line-height:1.55;max-width:520px;margin:0;font-size:clamp(.88rem,2vw,1rem)}
+.progress{height:2px;background:#ffffff28;margin-top:20px;max-width:520px}.progress i{height:100%;display:block;width:0;background:var(--gold);box-shadow:0 0 14px #e8bd7b}
+.hint{position:fixed;z-index:3;right:22px;bottom:calc(30px + env(safe-area-inset-bottom));font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#d9e1edaa;writing-mode:vertical-rl;pointer-events:none}
+#fallback{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:5;background:#101827}
+@media(max-width:600px){.hud{padding-left:17px;padding-right:17px}.pill{font-size:.6rem}.hint{right:10px}.bottom{padding-right:18px}}
+@media(prefers-reduced-motion:reduce){.hint{display:none}}
+</style>
+</head>
+<body>
+<div id="scroll-track"></div>
+<div class="hud">
+  <div class="top"><div class="brand">LUCIA <span>/</span> ELECTRICAL</div><div class="pill">Intelligent infrastructure</div></div>
+  <div class="bottom"><div class="eyebrow">The living light experience</div><h1 id="scene-title">A home that responds.</h1><p id="scene-copy">Explore a connected living space where architecture, lighting and intelligent control work as one. Scroll to begin the walkthrough.</p><div class="progress"><i id="progress"></i></div></div>
+</div>
+<div class="hint">Scroll to explore ↓</div>
+<div id="fallback"><div><h2>3D experience unavailable</h2><p>Please open this experience in a browser with WebGL enabled.</p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=> {
+'use strict';
+const THREE=window.THREE;
+if(!THREE){document.getElementById('fallback').style.display='grid';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101827);scene.fog=new THREE.Fog(0x101827,17,36);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+const mat=(color,roughness=.65,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
+const wall=mat(0x263249,.88),floor=mat(0x5a6070,.34),stone=mat(0xc5c0b8,.32),dark=mat(0x171d29,.28,.45),bronze=mat(0x947657,.34,.7),fabric=mat(0x555f78,.96),fabric2=mat(0x7c8495,.94),leaf=mat(0x3c7252,.9),glass=mat(0xa9c7e8,.12,.2,{transparent:true,opacity:.22,depthWrite:false}),white=mat(0xe9e7df,.4);
+function mesh(g,m,x,y,z,parent=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function box(w,h,d,m,x,y,z,parent=scene){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent)}
+function glow(points,color=0xffd79a,r=.025){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const core=mesh(new THREE.TubeGeometry(curve,Math.max(12,points.length*8),r,8,false),new THREE.MeshBasicMaterial({color}),0,0,0);const halo=mesh(new THREE.TubeGeometry(curve,Math.max(12,points.length*8),r*3.8,8,false),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false}),0,0,0);return [core,halo]}
+function point(x,y,z,power=1,color=0xffd39a,range=6){const l=new THREE.PointLight(color,power,range,2);l.position.set(x,y,z);scene.add(l);return l}
+scene.add(new THREE.HemisphereLight(0xbac9e8,0x242b39,1.25));const key=new THREE.DirectionalLight(0xffe7c4,1.25);key.position.set(-5,10,7);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+box(18,.25,19,floor,0,-.18,0);box(18,8,.3,wall,0,4,-8.9);box(.3,8,18,wall,-8.9,4,0);box(.3,8,18,wall,8.9,4,0);
+// warm perimeter and architectural lighting
+glow([[-7.7,7.5,-8.65],[7.7,7.5,-8.65],[8.65,7.5,-7.7],[8.65,7.5,7.6],[-8.65,7.5,7.6],[-8.65,7.5,-7.7],[-7.7,7.5,-8.65]],0xffd39a,.045);
+glow([[-7.8,3.2,-8.68],[7.8,3.2,-8.68]],0xffc77e,.025);
+for(let x=-7;x<=7;x+=2){box(.035,5.8,.035,bronze,x,3.3,-8.68);point(x,6.9,-7.8,.24)}
+// broad glazing across the rear
+for(let x=-6.8;x<=6.8;x+=3.4){box(3.1,5.7,.055,glass,x,3.55,8.55);box(.07,5.9,.08,bronze,x-1.65,3.55,8.48);box(.07,5.9,.08,bronze,x+1.65,3.55,8.48)}
+box(14,.12,.1,bronze,0,.65,8.45);
+// television wall with actual screen surface
+box(.18,5.7,5.1,stone,-8.65,3.55,-.3);for(let z=-2.7;z<=2.1;z+=.18)box(.08,5.4,.045,bronze,-8.48,3.5,z);
+box(.16,2.05,3.8,dark,-8.35,3.15,-.3);
+const screenCanvas=document.createElement('canvas');screenCanvas.width=512;screenCanvas.height=288;const ctx=screenCanvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,512,288);grad.addColorStop(0,'#101c39');grad.addColorStop(.48,'#3676a9');grad.addColorStop(1,'#d8b98c');ctx.fillStyle=grad;ctx.fillRect(0,0,512,288);ctx.fillStyle='#ffffff';ctx.globalAlpha=.8;ctx.font='26px sans-serif';ctx.fillText('LIVING IN LIGHT',24,250);ctx.globalAlpha=1;
+const tv=mesh(new THREE.PlaneGeometry(3.62,1.87),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(screenCanvas)}),-8.245,3.15,-.3);tv.rotation.y=Math.PI/2;
+box(.8,.18,5.2,dark,-8.2,1.7,-.3);glow([[-8.05,1.58,-2.7],[-8.05,1.58,2.1]],0xffa95e,.018);
+// shelf wall
+box(.18,5.2,5.4,stone,8.65,3.1,-.5);box(.45,.22,6.8,dark,8.25,.45,-.5);
+for(let z=-3.1;z<=2.1;z+=2.6){box(.1,4.7,2.25,bronze,8.38,3,z);for(let y=1.25;y<5.4;y+=1.05){box(.65,.055,2.2,dark,8.05,y,z);for(let n=0;n<3;n++){const h=.3+(n%2)*.22;mesh(new THREE.CylinderGeometry(.12,.16,h,16),n===1?white:bronze,7.92,y+.08+h/2,z-.65+n*.55)}}}
+glow([[8.05,1,-3.1],[8.05,1,2.1]],0xffc77e,.018);
+// staircase, floating treads and glass balustrade
+for(let i=0;i<14;i++){const x=-1.3-i*.43,y=.22+i*.28;box(.82,.17,2.5,stone,x,y,-5.45);glow([[x-.35,y-.1,-4.2],[x-.35,y-.1,-6.7]],0xffd69a,.012);point(x,y+.1,-5.4,.08)}
+const railGeo=new THREE.BoxGeometry(5.8,.95,.045);const bal=mesh(railGeo,glass,-4.05,2.55,-4.1);bal.rotation.z=-.48;box(5.9,.07,.07,bronze,-4.05,3.05,-4.1);
+// mezzanine
+box(8,.28,3.4,stone,2.7,3.9,-6.8);glow([[-1.2,3.72,-5.05],[6.5,3.72,-5.05]],0xffd39a,.025);
+for(let x=-1;x<=6;x+=1.1){box(.035,1,.035,bronze,x,4.45,-5.05)}box(7.5,.07,.07,bronze,2.5,4.95,-5.05);
+// garden planter and sculptural indoor tree
+box(3.9,.45,2.2,stone,.6,.2,-5.8);box(3.6,.06,1.9,mat(0x273d31),.6,.46,-5.8);
+for(let i=0;i<95;i++){const a=Math.random()*Math.PI*2,r=.3+Math.random()*1.55;const x=.6+Math.cos(a)*r,z=-5.8+Math.sin(a)*r*.45;const s=.05+Math.random()*.08;mesh(new THREE.IcosahedronGeometry(s,1),leaf,x,.55+Math.random()*.35,z)}
+const trunk=mesh(new THREE.CylinderGeometry(.12,.2,2.4,10),mat(0x624633),1.25,1.65,-5.9);trunk.rotation.z=-.13;
+for(let i=0;i<35;i++){const a=Math.random()*Math.PI*2,r=.25+Math.random()*.9;mesh(new THREE.IcosahedronGeometry(.2+Math.random()*.2,1),leaf,1.25+Math.cos(a)*r,2.5+Math.random()*1.25,-5.9+Math.sin(a)*r*.6)}
+// seating group
+function rounded(w,h,d,m,x,y,z,r=.12){const g=new THREE.BoxGeometry(w,h,d);return box(w,h,d,m,x,y,z)}
+rounded(3.6,.38,1.35,fabric,-.4,.48,3.9);rounded(3.6,.95,.32,fabric,-.4,.98,4.48);rounded(.32,.8,1.35,fabric,-2.2,.8,3.9);rounded(.32,.8,1.35,fabric,1.4,.8,3.9);
+for(let x=-1.5;x<=.8;x+=1.15)rounded(1.05,.2,1.05,fabric2,x,.72,3.75);
+for(let i=0;i<3;i++){const p=rounded(.5,.5,.16,i%2?dark:white,-1.55+i*1.1,1.08,4.23);p.rotation.z=(i-1)*.12}
+rounded(1.2,.3,1.2,dark,-.1,.25,1.65);rounded(1.3,.08,1.3,stone,-.1,.45,1.65);
+for(const [x,z] of [[-3,1.4],[-3,5.3],[3,1.4],[3,5.3]]){rounded(1.1,.42,1.05,fabric2,x,.45,z);rounded(1.05,.75,.24,fabric,x,.92,z+.4)}
+// lighting points and floor markers
+for(let x=-6;x<=6;x+=2){glow([[x,.025,7.4],[x,.025,-2.8]],0xffd39a,.012);point(x,6.8,0,.12)}
+for(let z=-6;z<=6;z+=2){glow([[-7.8,.025,z],[7.8,.025,z]],0x8eb6e8,.006)}
+// ceiling downlights
+for(let x=-6;x<=6;x+=3)for(let z=-5;z<=5;z+=3){const d=mesh(new THREE.CylinderGeometry(.13,.13,.035,24),white,x,7.45,z);point(x,7.2,z,.22,0xffe0b5,4)}
+// small decorative chandelier
+const chandelier=new THREE.Group();scene.add(chandelier);chandelier.position.set(-1,6.2,1.2);
+mesh(new THREE.CylinderGeometry(.045,.045,1.5,12),bronze,0,-.65,0,chandelier);
+for(let i=0;i<8;i++){const a=i*Math.PI/4;const arm=mesh(new THREE.CylinderGeometry(.025,.025,1.05,8),bronze,Math.cos(a)*.48,-1.1,Math.sin(a)*.48,chandelier);arm.rotation.z=Math.cos(a)*.8;arm.rotation.x=Math.sin(a)*.8;mesh(new THREE.SphereGeometry(.11,12,10),new THREE.MeshBasicMaterial({color:0xffe0ae}),Math.cos(a)*.9,-1.42,Math.sin(a)*.9,chandelier)}
+point(-1,4.7,1.2,.8);
+// subtle atmospheric dust
+const dustGeo=new THREE.BufferGeometry(),dust=[];for(let i=0;i<280;i++)dust.push((Math.random()-.5)*13,Math.random()*6,(Math.random()-.5)*13);dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dust,3));scene.add(new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffdca7,size:.018,transparent:true,opacity:.5})));
+const stops=[
+{p:[0,3.2,7.5],t:[0,2.4,-4],title:'A home that responds.',copy:'A double-height living space where architecture, lighting and intelligent control work as one.'},
+{p:[3,3.2,6.2],t:[.2,2.1,-3.6],title:'The living room.',copy:'Layered ambient light, architectural details and a comfortable space designed around everyday life.'},
+{p:[5.3,3.3,3.4],t:[-7.5,3,-.2],title:'The media wall.',copy:'A dedicated feature wall, integrated display and concealed accent lighting.'},
+{p:[2.6,3.1,-.8],t:[-4.3,2.4,-5.4],title:'Light along every step.',copy:'The staircase becomes a feature, with discreet tread lighting and a transparent balustrade.'},
+{p:[-1.8,4.2,-1.7],t:[1,2.5,-5.8],title:'A garden within.',copy:'A quiet indoor garden softens the architecture and brings a natural focal point into the home.'},
+{p:[-4.8,3.1,-.5],t:[8,2.8,-.4],title:'Designed storage.',copy:'Warm display lighting gives the shelving depth while keeping the room visually calm.'},
+{p:[-2.4,5.4,-5.4],t:[1,3.4,2],title:'The upper level.',copy:'A mezzanine overlooking the living space, connected by a continuous architectural lighting language.'},
+{p:[0,8.8,11],t:[0,2.6,-.4],title:'One connected experience.',copy:'Lucia Electrical brings lighting, power, automation and intelligent infrastructure together.'}
+];
+const path=new THREE.CatmullRomCurve3(stops.map(s=>new THREE.Vector3(...s.p)),false,'centripetal');const targetPath=new THREE.CatmullRomCurve3(stops.map(s=>new THREE.Vector3(...s.t)),false,'centripetal');const target=new THREE.Vector3();let progress=0,goal=0,last=-1;const title=document.getElementById('scene-title'),copy=document.getElementById('scene-copy'),bar=document.getElementById('progress');const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function read(){const max=document.documentElement.scrollHeight-innerHeight;goal=max>0?Math.min(1,Math.max(0,scrollY/max)):0}
+addEventListener('scroll',read,{passive:true});function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<650?70:55;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);read()}addEventListener('resize',resize);resize();
+let frame=0;function animate(){requestAnimationFrame(animate);progress+=(goal-progress)*(reduced?1:.075);path.getPointAt(progress,camera.position);targetPath.getPointAt(progress,target);camera.lookAt(target);const idx=Math.min(stops.length-1,Math.round(progress*(stops.length-1)));if(idx!==last){last=idx;title.textContent=stops[idx].title;copy.textContent=stops[idx].copy}bar.style.width=(progress*100)+'%';frame+=.006;dustGeo.attributes.position.needsUpdate=false;renderer.render(scene,camera)}animate();
+})();
+</script>
+</body>
+</html>
