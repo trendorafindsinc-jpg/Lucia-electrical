@@ -90,11 +90,11 @@ function mountAsset(name){if(addedAssets.has(name)||!assets[name])return;placeme
 function loadAsset([name,url]){return new Promise(resolve=>{let settled=false;const finish=ok=>{if(settled)return;settled=true;completed++;bar.style.width=(completed/assetList.length*100)+'%';status.textContent=(lowNetwork()?'Low-bandwidth mode · ':'Loading architectural assets · ')+completed+' / '+assetList.length;resolve(ok)};const timeout=setTimeout(()=>finish(false),25000);loader3d.load(url,g=>{clearTimeout(timeout);assets[name]=g.scene;mountAsset(name);finish(true)},undefined,e=>{clearTimeout(timeout);console.warn('Mint asset unavailable:',name,e);finish(false)})})}
 function loadBatch(items){const concurrency=lowNetwork()?1:constrainedDevice?2:4;let cursor=0;return Promise.all(Array.from({length:Math.min(concurrency,items.length)},async()=>{while(cursor<items.length){const item=items[cursor++];await loadAsset(item)}}))}
 async function startAssetJourney(){
-const critical=assetList.filter(([name])=>['house','building','living'].includes(name));
-const remaining=assetList.filter(([name])=>!['house','building','living'].includes(name));
-await loadBatch(critical);
-status.textContent='Core scene ready · loading the rest progressively';
-bar.style.width=Math.max(30,completed/assetList.length*100)+'%';
+const opening=assetList.find(([name])=>name==='house');
+const remaining=assetList.filter(([name])=>name!=='house');
+await loadBatch([opening]);
+status.textContent='Opening scene ready · loading the rest progressively';
+bar.style.width=Math.max(10,completed/assetList.length*100)+'%';
 setTimeout(()=>{loader.style.opacity='0';setTimeout(()=>loader.remove(),850)},250);
 loadBatch(remaining).then(()=>{status.textContent='All available Mint assets loaded'});
 }
