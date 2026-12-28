@@ -15,12 +15,29 @@
 .owner{position:fixed;z-index:3;left:25px;bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:auto;font-size:.67rem;color:#d4deeb;letter-spacing:.08em;text-shadow:0 2px 10px #000}.owner strong{font-style:italic;font-size:.78rem;letter-spacing:.12em;background:linear-gradient(90deg,#fff0c8,#e6b86d,#f18cb7,#9dd8ff);background-clip:text;color:transparent}.owner a{color:#dbe7f4;text-decoration:none;margin-left:10px}
 #loader{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#07111c;transition:opacity .8s}.load-inner{text-align:center;padding:28px}.load-title{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:#e6c58e}.load-status{font-size:.76rem;color:#9fadc0;margin-top:14px}.load-line{width:180px;height:1px;background:#ffffff25;margin:18px auto}.load-line i{display:block;width:0;height:1px;background:#e6c58e;transition:width .3s}
 @media(max-width:650px){.hud{padding-left:17px;padding-right:17px}.owner{left:17px;bottom:calc(18px + env(safe-area-inset-bottom));font-size:.59rem}.owner a{display:inline-block;margin:7px 8px 0 0}.chapter{font-size:.55rem;padding:8px 10px}.copy{padding-bottom:36px}}
+
+/* Intelligent lighting orb */
+#lightHub{position:fixed;z-index:8;right:clamp(16px,3vw,42px);top:50%;transform:translateY(-50%);pointer-events:auto;display:flex;align-items:center;gap:10px}
+#lightHub .hub-options{display:flex;align-items:center;gap:8px;opacity:0;transform:translateX(24px) scale(.88);filter:blur(5px);pointer-events:none;transition:opacity .32s ease,transform .42s cubic-bezier(.2,.8,.2,1),filter .32s ease}
+#lightHub.open .hub-options{opacity:1;transform:translateX(0) scale(1);filter:blur(0);pointer-events:auto}
+.hub-switch{height:48px;min-width:76px;padding:0 12px;border:1px solid #ffffff2b;border-radius:15px;background:linear-gradient(145deg,#172638e8,#08131fe8);color:#eaf2fb;backdrop-filter:blur(20px);box-shadow:0 8px 28px #0008;display:flex;align-items:center;gap:8px;justify-content:center;font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.hub-switch:active{transform:scale(.94)}.hub-switch .state{width:7px;height:7px;border-radius:50%;background:#667587;box-shadow:0 0 0 3px #ffffff12;flex:none}
+.hub-switch[aria-pressed="true"] .state{background:#e8c98f;box-shadow:0 0 12px #e8c98f,0 0 0 3px #e8c98f22}
+.hub-switch[aria-pressed="true"]{border-color:#e8c98f75}
+#hubOrb{width:58px;height:58px;border-radius:50%;border:1px solid #f2d7a4a8;background:radial-gradient(circle at 34% 28%,#fff2c9,#d6aa66 24%,#76502c 52%,#152436 76%);box-shadow:0 0 0 7px #e8c98f12,0 0 32px #e8c98f62,inset 0 2px 12px #fff8;cursor:pointer;position:relative;flex:none}
+#hubOrb:before,#hubOrb:after{content:"";position:absolute;inset:12px;border:1px solid #fff9;border-radius:50%;animation:orbPulse 3s ease-in-out infinite}
+#hubOrb:after{inset:5px;border-color:#f5dca866;animation-delay:1.5s}
+#hubOrb span{position:absolute;inset:0;display:grid;place-items:center;color:#fff9;font-size:18px;text-shadow:0 0 12px #fff}
+@keyframes orbPulse{0%,100%{transform:scale(.88);opacity:.4}50%{transform:scale(1.08);opacity:.95}}
+@media(max-width:650px){#lightHub{right:12px;top:auto;bottom:calc(88px + env(safe-area-inset-bottom));transform:none;gap:7px;max-width:calc(100vw - 24px)}#lightHub .hub-options{gap:5px;transform:translateX(16px) scale(.9)}.hub-switch{height:42px;min-width:0;padding:0 9px;border-radius:13px;font-size:9px;gap:6px}#hubOrb{width:50px;height:50px}}
+@media(max-width:390px){.hub-switch{padding:0 7px;font-size:8px}.hub-switch .state{width:6px;height:6px}}
 </style>
 </head>
 <body>
 <div id="loader"><div class="load-inner"><div class="load-title">A world in motion</div><div class="load-line"><i id="loadbar"></i></div><div class="load-status" id="loadstatus">Preparing architectural assets…</div></div></div>
 <div id="journey"></div>
 <div class="hud"><div class="topline"><div class="wordmark">AFOLABI <span>×</span> ELECTRICAL</div><div class="chapter" id="chapter">01 / THE RESIDENCE</div></div><div class="copy"><div class="index" id="index">01 — Arrival</div><h1 id="heading">Architecture that comes alive.</h1><p id="description">A modern home. A closer look at the systems that make it work.</p><div class="meter"><i id="meterfill"></i></div></div></div>
+<div id="lightHub" aria-label="Intelligent lighting controls"><div class="hub-options" id="hubOptions"><button class="hub-switch" data-zone="living" aria-pressed="true"><i class="state"></i><span>Living</span></button><button class="hub-switch" data-zone="kitchen" aria-pressed="true"><i class="state"></i><span>Kitchen</span></button><button class="hub-switch" data-zone="bedroom" aria-pressed="true"><i class="state"></i><span>Bedroom</span></button><button class="hub-switch" data-zone="exterior" aria-pressed="true"><i class="state"></i><span>Exterior</span></button></div><button id="hubOrb" aria-label="Open intelligent lighting controls" aria-expanded="false"><span>✧</span></button></div>
 <div class="owner"><strong>ENGR AFOLABI OLUWASEYI</strong><br>Electrical Engineering & Intelligent Infrastructure<br><a href="mailto:Afolabis921@gmail.com">Afolabis921@gmail.com</a><a href="https://wa.me/2348083904910" target="_blank" rel="noopener">WhatsApp · 0808-390-4910</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -40,7 +57,12 @@ const loader3d=new THREE.GLTFLoader();const assets={};let completed=0;const asse
 ['building','https://mint.gg/free-3d-models/download/modern-commercial-building.glb'],
 ['street','https://mint.gg/free-3d-models/download/city-street-diorama.glb'],
 ['lamp','https://mint.gg/free-3d-models/download/modern-led-street-light.glb'],
-['road','https://mint.gg/free-3d-models/download/asphalt-road-segment.glb']
+['road','https://mint.gg/free-3d-models/download/asphalt-road-segment.glb'],
+['living','https://mint.gg/free-3d-models/download/furnished-living-room.glb'],
+['bedroom','https://mint.gg/free-3d-models/download/bedroom-interior.glb'],
+['kitchen','https://mint.gg/free-3d-models/download/modern-kitchen-interior.glb'],
+['server','https://mint.gg/free-3d-models/download/server-room-interior.glb'],
+['switch','https://mint.gg/free-3d-models/download/light-switch.glb']
 ];
 function loadAsset([name,url]){return new Promise(resolve=>loader3d.load(url,g=>{assets[name]=g.scene;completed++;bar.style.width=(completed/assetList.length*100)+'%';status.textContent='Loading downloaded 3D assets · '+completed+' / '+assetList.length;resolve(true)},undefined,e=>{console.warn('Asset unavailable:',name,e);completed++;bar.style.width=(completed/assetList.length*100)+'%';status.textContent='Preparing scene · '+completed+' / '+assetList.length;resolve(false)}))}
 function addAsset(name,position,scale,rotation=0){if(!assets[name])return null;const obj=assets[name].clone(true);obj.position.set(...position);obj.scale.setScalar(scale);obj.rotation.y=rotation;obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;if(n.material){n.material=n.material.clone();if(n.material.map)n.material.map.anisotropy=renderer.capabilities.getMaxAnisotropy()}}});scene.add(obj);return obj}
@@ -48,7 +70,12 @@ function addAsset(name,position,scale,rotation=0){if(!assets[name])return null;c
 Promise.all(assetList.map(loadAsset)).then(()=>{
 // Longitudinal composition: home foreground, civic/commercial building beyond, street corridor in the distance.
 addAsset('house',[0,0,0],8,Math.PI);
-addAsset('building',[0,0,-105],15,Math.PI);
+addAsset('building',[0,0,-82],15,Math.PI);
+// Real CC0 room interiors carry the camera through the building.
+addAsset('living',[0,0,-112],10,Math.PI);
+addAsset('kitchen',[0,0,-145],10,Math.PI);
+addAsset('bedroom',[0,0,-178],10,Math.PI);
+addAsset('server',[0,0,-205],9,Math.PI);
 addAsset('street',[0,0,-235],15,Math.PI);
 for(let i=0;i<5;i++){addAsset('lamp',[-18,0,-242-i*18],12,0);addAsset('lamp',[18,0,-242-i*18],12,Math.PI)}
 // Additional downloaded roadway pieces frame the street approach.
@@ -60,12 +87,15 @@ const chapters=[
 {at:.07,chapter:'01 / THE RESIDENCE',index:'02 — The approach',title:'A considered first impression.',copy:'The building is the interface. Follow its lines, materials and lighting as the camera approaches.'},
 {at:.16,chapter:'01 / THE RESIDENCE',index:'03 — The facade',title:'Glass. Light. Structure.',copy:'The exterior reveals the relationship between architecture, glazing and the electrical details that support the space.'},
 {at:.25,chapter:'01 / THE RESIDENCE',index:'04 — Beyond the home',title:'From one home to a bigger picture.',copy:'Keep moving. The residential environment gives way to the larger built environment.'},
-{at:.36,chapter:'02 / THE BUILDING',index:'05 — The building',title:'Infrastructure behind the facade.',copy:'A commercial building brings lighting, power distribution, protection and intelligent systems into one coordinated environment.'},
-{at:.48,chapter:'02 / THE BUILDING',index:'06 — Connected systems',title:'Every system has a purpose.',copy:'Electrical infrastructure is not decoration. It is the quiet network that keeps spaces useful, secure and responsive.'},
-{at:.60,chapter:'02 / THE BUILDING',index:'07 — The transition',title:'The city continues.',copy:'The journey moves beyond the building and out into the public realm.'},
-{at:.70,chapter:'03 / THE STREETS',index:'08 — The streets',title:'Light that guides the way.',copy:'Street lighting extends the electrical environment beyond individual properties and into the streets we share.'},
-{at:.81,chapter:'03 / THE STREETS',index:'09 — Public infrastructure',title:'A safer night-time environment.',copy:'Road lighting, poles and the built streetscape work together to make movement visible after dark.'},
-{at:.92,chapter:'03 / THE STREETS',index:'10 — The wider view',title:'Powering spaces. Connecting places.',copy:'ENGR AFOLABI OLUWASEYI · Electrical engineering and intelligent infrastructure.'}
+{at:.31,chapter:'02 / THE BUILDING',index:'05 — The living space',title:'Comfort, built into the details.',copy:'A furnished living room brings lighting, power and control into the everyday experience.'},
+{at:.39,chapter:'02 / THE BUILDING',index:'06 — The kitchen',title:'Precision in every space.',copy:'Kitchen lighting and electrical systems support the work that happens here.'},
+{at:.47,chapter:'02 / THE BUILDING',index:'07 — The bedroom',title:'Quiet control. Better rest.',copy:'Lighting zones respond to how each room is used.'},
+{at:.55,chapter:'02 / THE BUILDING',index:'08 — Technical room',title:'The systems behind the scenes.',copy:'Network, power and control infrastructure keep the building connected.'},
+{at:.63,chapter:'02 / THE BUILDING',index:'09 — Connected systems',title:'Every system has a purpose.',copy:'Electrical infrastructure is the quiet network that keeps spaces useful, secure and responsive.'},
+{at:.70,chapter:'02 / THE BUILDING',index:'10 — The transition',title:'The city continues.',copy:'The journey moves beyond the building and out into the public realm.'},
+{at:.78,chapter:'03 / THE STREETS',index:'11 — The streets',title:'Light that guides the way.',copy:'Street lighting extends the electrical environment beyond individual properties and into the streets we share.'},
+{at:.88,chapter:'03 / THE STREETS',index:'12 — Public infrastructure',title:'A safer night-time environment.',copy:'Road lighting, poles and the built streetscape work together to make movement visible after dark.'},
+{at:.96,chapter:'03 / THE STREETS',index:'13 — The wider view',title:'Powering spaces. Connecting places.',copy:'ENGR AFOLABI OLUWASEYI · Electrical engineering and intelligent infrastructure.'}
 ];
 const camPath=[
 [0,9,31],[0,8,22],[16,7,9],[0,8,-32],[0,18,-75],[24,10,-112],[0,9,-165],[0,10,-205],[0,12,-255],[0,24,-320]
@@ -74,7 +104,23 @@ const lookPath=[
 [0,4,0],[0,4,-8],[0,4,-16],[0,5,-75],[0,9,-105],[0,8,-125],[0,5,-190],[0,5,-235],[0,5,-275],[0,8,-330]
 ];
 const v=(a)=>new THREE.Vector3(a[0],a[1],a[2]);const camCurve=new THREE.CatmullRomCurve3(camPath.map(v));const lookCurve=new THREE.CatmullRomCurve3(lookPath.map(v));
-let goal=0,progress=0;const track=document.getElementById('journey');
+
+/* Room lighting is independently addressable by the orb. */
+const zoneLights={};
+function makeZone(name,color,intensity,positions){const group=new THREE.Group();group.name='lighting-'+name;positions.forEach(p=>{const light=new THREE.PointLight(color,intensity,42,1.7);light.position.set(p[0],p[1],p[2]);group.add(light);const glow=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.34}));glow.position.copy(light.position);group.add(glow)});scene.add(group);zoneLights[name]=group}
+makeZone('living',0xffd9a0,34,[[-5,4,-112],[5,4,-112],[0,5,-119]]);
+makeZone('kitchen',0xffe8c2,30,[[-4,4,-145],[4,4,-145],[0,4,-151]]);
+makeZone('bedroom',0xffc987,22,[[-4,3,-178],[4,3,-178]]);
+makeZone('exterior',0xffd18a,25,[[-12,5,-82],[12,5,-82],[-18,5,-250],[18,5,-250]]);
+const hub=document.getElementById('lightHub'),orb=document.getElementById('hubOrb');let hubCloseTimer;
+function openHub(){clearTimeout(hubCloseTimer);hub.classList.add('open');orb.setAttribute('aria-expanded','true')}
+function closeHub(){hub.classList.remove('open');orb.setAttribute('aria-expanded','false')}
+orb.addEventListener('click',()=>hub.classList.contains('open')?closeHub():openHub());
+hub.querySelectorAll('.hub-switch').forEach(button=>{button.addEventListener('click',()=>{const zone=button.dataset.zone;const on=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(on));if(zoneLights[zone])zoneLights[zone].visible=on;clearTimeout(hubCloseTimer);hubCloseTimer=setTimeout(closeHub,420)})});
+hub.addEventListener('pointerleave',()=>{if(matchMedia('(hover:hover) and (pointer:fine)').matches){hubCloseTimer=setTimeout(closeHub,260)}});
+hub.addEventListener('pointerenter',()=>clearTimeout(hubCloseTimer));
+hub.addEventListener('focusout',e=>{if(!hub.contains(e.relatedTarget))hubCloseTimer=setTimeout(closeHub,500)});
+\nlet goal=0,progress=0;const track=document.getElementById('journey');
 function readScroll(){const max=track.offsetHeight-innerHeight;goal=max>0?Math.max(0,Math.min(1,scrollY/max)):0}
 addEventListener('scroll',readScroll,{passive:true});function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<650?58:43;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);readScroll()}addEventListener('resize',resize);resize();
 const heading=document.getElementById('heading'),description=document.getElementById('description'),chapter=document.getElementById('chapter'),index=document.getElementById('index'),meter=document.getElementById('meterfill');let last=-1;
